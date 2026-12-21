@@ -195,7 +195,9 @@ async function loadGlobalPrefs(): Promise<GlobalPrefs> {
       theme === 'light' ||
       theme === 'dark' ||
       theme === 'auto' ||
-      theme === 'midnight'
+      theme === 'midnight' ||
+      theme === 'actual-light' ||
+      theme === 'actual-dark'
         ? theme
         : 'auto',
     preferredDarkTheme:

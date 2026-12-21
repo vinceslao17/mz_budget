@@ -15,6 +15,8 @@ const DEFAULT_FEATURE_FLAG_STATE: Record<FeatureFlag, boolean> = {
   sankeyReport: false,
   mobileCalculator: false,
   monteCarloReport: false,
+  // MZ Budget features default on (UX-SPEC §12)
+  mzTerminology: true,
 };
 
 export function useFeatureFlag(name: FeatureFlag): boolean {

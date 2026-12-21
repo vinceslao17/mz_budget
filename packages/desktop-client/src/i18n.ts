@@ -40,6 +40,8 @@ void i18n
     },
     react: {
       transSupportBasicHtmlNodes: false,
+      // MZ Budget: re-render text when the terminology flag changes
+      bindI18n: 'languageChanged mzTerminologyChanged',
     },
   });
 

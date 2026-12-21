@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { applyMzTerms } from '#mz/brand';
+
 import { buildBudgetAnalysisCsv } from './budget-analysis-export';
 
 describe('buildBudgetAnalysisCsv', () => {
@@ -39,7 +41,7 @@ describe('buildBudgetAnalysisCsv', () => {
 
   it('header contains the expected column names', () => {
     expect(lines(buildBudgetAnalysisCsv(rows))[0]).toBe(
-      'Month,Budgeted,Spent,Overspending Adjustment,Balance',
+      `Month,${applyMzTerms('Budgeted')},Spent,Overspending Adjustment,Balance`,
     );
   });
 
@@ -60,7 +62,7 @@ describe('buildBudgetAnalysisCsv', () => {
     const result = lines(buildBudgetAnalysisCsv([]));
     expect(result).toHaveLength(1);
     expect(result[0]).toBe(
-      'Month,Budgeted,Spent,Overspending Adjustment,Balance',
+      `Month,${applyMzTerms('Budgeted')},Spent,Overspending Adjustment,Balance`,
     );
   });
 

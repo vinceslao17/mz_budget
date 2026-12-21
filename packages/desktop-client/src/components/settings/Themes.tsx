@@ -79,7 +79,7 @@ export function ThemeSettings() {
 
   const buildLightOptions = useCallback(() => {
     const options: Array<readonly [string, string] | typeof Menu.line> = [
-      ['light', t('Light')],
+      ['light', t('MZ')],
     ];
     if (installedCustomLightTheme) {
       options.push([

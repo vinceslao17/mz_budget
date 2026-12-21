@@ -110,11 +110,14 @@ describe('ThemeSettings', () => {
 
       // The Select trigger is the only "Light" button before the dropdown
       // is opened. Click it to reveal the menu.
-      const select = screen.getByRole('button', { name: 'Light' });
+      // MZ Budget: the `light` theme is labelled "MZ", `dark` "MZ Dark".
+      const select = screen.getByRole('button', { name: 'MZ' });
       await user.click(select);
       // The Select component renders menu items as buttons (not options).
       // After opening, "Dark" appears as a button in the popover.
-      const darkOption = await screen.findByRole('button', { name: 'Dark' });
+      const darkOption = await screen.findByRole('button', {
+        name: 'MZ Dark',
+      });
       await user.click(darkOption);
 
       expect(mockSetOverride).not.toHaveBeenCalled();
