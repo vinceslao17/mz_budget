@@ -111,4 +111,53 @@ test.describe('MZ Plan', () => {
       .click();
     await expect(page.getByRole('dialog')).toContainText(/Assigned in /);
   });
+
+  test('a target shows what is needed and Auto-Assign funds it', async () => {
+    await page
+      .getByTestId('category-name')
+      .filter({ hasText: /^Food$/ })
+      .click();
+    const inspector = page.getByTestId('mz-inspector');
+    await inspector.getByRole('button', { name: 'Create Target' }).click();
+    await page.locator('#mz-target-amount').fill('100000');
+    await inspector.getByRole('button', { name: 'Save Target' }).click();
+
+    const food = page
+      .getByTestId('mz-category-row')
+      .filter({ has: page.getByText('Food', { exact: true }) });
+    await expect(food.getByText(/more needed this month/)).toBeVisible();
+
+    await inspector.getByRole('button', { name: /^Underfunded: \+/ }).click();
+    await expect(
+      page.getByRole('button', { name: /^Assigned for Food: 100,000\.00$/ }),
+    ).toBeVisible();
+    await expect(food.getByText('Funded', { exact: true })).toBeVisible();
+
+    await inspector.getByRole('button', { name: 'Snooze this month' }).click();
+    await expect(food.getByLabel('Target snoozed this month')).toBeVisible();
+  });
+
+  test('month Auto-Assign previews, applies and undoes in one step', async () => {
+    const inspector = page.getByTestId('mz-inspector');
+    const food = page.getByRole('button', { name: /^Assigned for Food:/ });
+    const before = await food.getAttribute('aria-label');
+
+    await inspector
+      .getByRole('button', { name: /^Reset Assigned Amount:/ })
+      .click();
+    await inspector
+      .getByRole('button', { name: 'Assign', exact: true })
+      .click();
+    await expect(food).toHaveAttribute('aria-label', 'Assigned for Food: 0.00');
+    await expect(
+      page
+        .getByRole('button', {
+          name: /^Assigned for Rent:|^Assigned for Mortgage:/,
+        })
+        .first(),
+    ).toHaveAttribute('aria-label', /: 0\.00$/);
+
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect(food).toHaveAttribute('aria-label', before ?? '');
+  });
 });

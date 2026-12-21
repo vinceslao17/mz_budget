@@ -12,7 +12,7 @@ type MzFocusedViewsProps = {
   onChange: (view: FocusedView) => void;
 };
 
-/** Focused View chips (UX-SPEC §6). Snoozed arrives with snooze (§16 step 3). */
+/** Focused View chips (UX-SPEC §6); Snoozed/Overspent only when used. */
 export function MzFocusedViews({ view, onChange }: MzFocusedViewsProps) {
   const { t } = useTranslation();
   const counts = usePlanCounts();
@@ -23,6 +23,9 @@ export function MzFocusedViews({ view, onChange }: MzFocusedViewsProps) {
     { id: 'overfunded', label: t('Overfunded') },
     { id: 'available', label: t('Money Available') },
   ];
+  if (counts.snoozed > 0 || view === 'snoozed') {
+    chips.push({ id: 'snoozed', label: t('Snoozed') });
+  }
   if (counts.overspent > 0 || view === 'overspent') {
     chips.push({ id: 'overspent', label: t('Overspent'), isAlert: true });
   }

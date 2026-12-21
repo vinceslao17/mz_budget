@@ -18,14 +18,29 @@ describe('createPlanStore', () => {
     });
   });
 
-  it('notifies only when counts change', () => {
+  it('notifies when a snapshot changes, not for identical ones', () => {
     const store = createPlanStore();
     const listener = vi.fn();
     store.subscribe(listener);
     store.set('a', categorySnapshot({ balance: 100, budgeted: 100 }));
-    store.set('a', categorySnapshot({ balance: 200, budgeted: 200 }));
+    store.set('a', categorySnapshot({ balance: 100, budgeted: 100 }));
     expect(listener).toHaveBeenCalledTimes(1);
-    store.remove('a');
+    store.set('a', categorySnapshot({ balance: 200, budgeted: 200 }));
     expect(listener).toHaveBeenCalledTimes(2);
+    store.remove('a');
+    expect(listener).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('getSnapshotMap', () => {
+  it('returns a new map after a change and the same one otherwise', () => {
+    const store = createPlanStore();
+    const empty = store.getSnapshotMap();
+    store.set('a', categorySnapshot({ balance: 100, budgeted: 100 }));
+    const first = store.getSnapshotMap();
+    expect(first).not.toBe(empty);
+    expect(first.get('a')?.balance).toBe(100);
+    store.set('a', categorySnapshot({ balance: 100, budgeted: 100 }));
+    expect(store.getSnapshotMap()).toBe(first);
   });
 });

@@ -24,12 +24,15 @@ import {
   resolveAssignedInput,
 } from '#mz/plan';
 import { usePlanStore } from '#mz/planStore';
+import { computeTarget } from '#mz/targets';
+import { useMzSnooze, useMzTarget } from '#mz/useMzTargets';
 import { envelopeBudget } from '#spreadsheet/bindings';
 
 import { MzAvailablePill } from './MzAvailablePill';
 import type { MoneyMoveMode } from './MzMoneyMove';
 import { MzMoneyMove } from './MzMoneyMove';
 import { PLAN_COLUMNS } from './planLayout';
+import { useTargetText } from './useTargetText';
 
 export type EditDirection = 'down' | 'up' | null;
 
@@ -40,6 +43,8 @@ type MzCategoryRowProps = {
   view: FocusedView;
   isCollapsed: boolean;
   isEditing: boolean;
+  isSelected: boolean;
+  onSelect: () => void;
   onStartEdit: () => void;
   onEndEdit: (direction: EditDirection) => void;
   onBudgetAction: (type: string, args: Record<string, unknown>) => void;
@@ -58,6 +63,8 @@ export function MzCategoryRow({
   view,
   isCollapsed,
   isEditing,
+  isSelected,
+  onSelect,
   onStartEdit,
   onEndEdit,
   onBudgetAction,
@@ -80,11 +87,21 @@ export function MzCategoryRow({
     envelopeBudget.catLongGoal(category.id),
   );
 
+  const [target] = useMzTarget(category.id);
+  const [isSnoozed] = useMzSnooze(category.id, month);
+  const targetResult = target
+    ? computeTarget(target, month, { balance, budgeted, activity })
+    : null;
+  const targetText = useTargetText();
+
   const snapshot = categorySnapshot({
     balance,
     budgeted,
+    activity,
+    target: targetResult,
     goal,
     isLongGoal: longGoal === 1,
+    isSnoozed,
   });
 
   useEffect(() => {
@@ -149,11 +166,23 @@ export function MzCategoryRow({
         flexShrink: 0,
         borderTop: `1px solid ${theme.tableBorder}`,
         opacity: isHidden ? 0.45 : 1,
+        backgroundColor: isSelected
+          ? theme.tableRowBackgroundHighlight
+          : undefined,
       }}
+      aria-selected={isSelected}
     >
       <View
         role="rowheader"
-        style={{ ...PLAN_COLUMNS.category, paddingLeft: 28, gap: 4 }}
+        onClick={onSelect}
+        style={{
+          ...PLAN_COLUMNS.category,
+          paddingLeft: 28,
+          gap: 4,
+          cursor: 'pointer',
+          alignSelf: 'stretch',
+          justifyContent: 'center',
+        }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           {isRenaming ? (
@@ -227,12 +256,23 @@ export function MzCategoryRow({
             />
           </Popover>
         </View>
-        {snapshot.progress != null && (
-          <TargetProgress
-            progress={snapshot.progress}
-            needed={snapshot.needed}
-            state={snapshot.state}
-          />
+        {targetResult && isSnoozed ? (
+          <span style={{ fontSize: 11, color: theme.tableTextSubdued }}>
+            {targetText.status(targetResult, true)}
+          </span>
+        ) : (
+          snapshot.progress != null && (
+            <TargetProgress
+              progress={snapshot.progress}
+              state={snapshot.state}
+              label={
+                targetResult
+                  ? targetText.status(targetResult, false)
+                  : undefined
+              }
+              needed={snapshot.needed}
+            />
+          )
         )}
       </View>
 
@@ -302,7 +342,28 @@ export function MzCategoryRow({
         </Button>
       </View>
 
-      <View style={{ ...PLAN_COLUMNS.amount, alignItems: 'flex-end' }}>
+      <View
+        style={{
+          ...PLAN_COLUMNS.amount,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'flex-end',
+          gap: 4,
+        }}
+      >
+        {isSnoozed && targetResult && (
+          <span
+            title={t('Target snoozed this month')}
+            aria-label={t('Target snoozed this month')}
+            style={{
+              fontSize: 11,
+              fontWeight: 700,
+              color: theme.tableTextSubdued,
+            }}
+          >
+            Zz
+          </span>
+        )}
         <MzAvailablePill
           ref={pillRef}
           state={snapshot.state}
@@ -351,17 +412,23 @@ type TargetProgressProps = {
   progress: number;
   needed: number;
   state: ReturnType<typeof categorySnapshot>['state'];
+  label?: string;
 };
 
-function TargetProgress({ progress, needed, state }: TargetProgressProps) {
+function TargetProgress({
+  progress,
+  needed,
+  state,
+  label,
+}: TargetProgressProps) {
   const { t } = useTranslation();
   const format = useFormat();
   const fill =
     state === 'overspent'
-      ? theme.errorText
+      ? theme.budgetNumberNegative
       : state === 'underfunded'
-        ? theme.warningText
-        : theme.noticeText;
+        ? theme.templateNumberUnderFunded
+        : theme.templateNumberFunded;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
       <View
@@ -390,9 +457,12 @@ function TargetProgress({ progress, needed, state }: TargetProgressProps) {
       <span
         style={{ fontSize: 11, color: theme.tableTextSubdued, ...styles.tnum }}
       >
-        {needed > 0
-          ? t('{{amount}} more needed', { amount: format(needed, 'financial') })
-          : t('Funded')}
+        {label ??
+          (needed > 0
+            ? t('{{amount}} more needed', {
+                amount: format(needed, 'financial'),
+              })
+            : t('Funded'))}
       </span>
     </View>
   );

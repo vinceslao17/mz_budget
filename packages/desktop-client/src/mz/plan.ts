@@ -16,6 +16,9 @@ export type FocusedView =
 export type CategoryValues = {
   balance: number;
   budgeted: number;
+  activity?: number;
+  /** An MZ target's result for this month; takes precedence over `goal`. */
+  target?: { needed: number; progress: number; overfundedBy: number } | null;
   /** This month's target amount, or null/undefined without a target. */
   goal?: number | null;
   /** Long-term goals count the balance towards the target. */
@@ -26,6 +29,9 @@ export type CategoryValues = {
 export type CategorySnapshot = {
   state: AvailableState;
   balance: number;
+  budgeted: number;
+  activity: number;
+  overfundedBy: number;
   hasTarget: boolean;
   isSnoozed: boolean;
   isOverfunded: boolean;
@@ -38,10 +44,34 @@ export type CategorySnapshot = {
 export function categorySnapshot({
   balance,
   budgeted,
+  activity = 0,
+  target: mzTarget,
   goal,
   isLongGoal = false,
   isSnoozed = false,
 }: CategoryValues): CategorySnapshot {
+  if (mzTarget) {
+    const isActive = !isSnoozed;
+    const needed = isActive ? mzTarget.needed : 0;
+    let state: AvailableState;
+    if (balance < 0) state = 'overspent';
+    else if (needed > 0) state = 'underfunded';
+    else if (balance > 0 || isActive) state = 'funded';
+    else state = 'zero';
+    return {
+      state,
+      balance,
+      budgeted,
+      activity,
+      overfundedBy: isActive ? mzTarget.overfundedBy : 0,
+      hasTarget: true,
+      isSnoozed,
+      isOverfunded: isActive && mzTarget.overfundedBy > 0,
+      needed,
+      progress: isActive ? mzTarget.progress : null,
+    };
+  }
+
   const hasTarget = goal != null;
   const isTargetActive = hasTarget && !isSnoozed;
   const have = isLongGoal ? balance : budgeted;
@@ -70,6 +100,9 @@ export function categorySnapshot({
   return {
     state,
     balance,
+    budgeted,
+    activity,
+    overfundedBy: isTargetActive && target > 0 ? Math.max(0, have - target) : 0,
     hasTarget,
     isSnoozed,
     isOverfunded: isTargetActive && target > 0 && have > target,
