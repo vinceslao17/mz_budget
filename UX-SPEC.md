@@ -1,6 +1,6 @@
 # MZ Budget — UX spec (M2)
 
-Status: **draft for review**. Nothing here is built yet.
+Status: **approved 2026-12-21** (decisions in §13). Building in M3.
 
 Goal: a YNAB user opens MZ Budget and finds the same screens, words and
 gestures. We copy **layout, flows and behaviour** only — no YNAB logo,
@@ -316,7 +316,17 @@ Light/Dark/Midnight remain selectable.
 
 ---
 
-## 13. Decisions needed
+## 13. Decisions (resolved 2026-12-21)
+
+- **D1 Approve → (a)** new column `transactions.mz_unapproved` via an MZ
+  migration.
+- **D2 Credit card payment categories → not built** (no credit cards in use).
+  Budget math in `loot-core` stays untouched.
+- **D3 Snooze → yes**, synced preference per category and month.
+- **D4 Flags → (a)** Actual's tag system (six preset coloured tags).
+- **D5 → agreed**: those items are v2.
+
+Original options, for the record:
 
 **D1 — Approval of imported transactions.** Actual has no such state.
 
@@ -356,7 +366,7 @@ Own tokens, implemented as a new built-in theme in
 | Token role                      | Light                | Dark                 |
 | ------------------------------- | -------------------- | -------------------- |
 | Page background                 | #F4F7F5              | #0F1E1B              |
-| Surface (cards, grid)           | #FFFFFF              | #162A26  |
+| Surface (cards, grid)           | #FFFFFF              | #162A26              |
 | Sidebar                         | #12302A              | #0B1714              |
 | Primary (buttons, links, focus) | #0E7C66              | #5FD3B3              |
 | Accent (logo, highlights)       | #F2B84B              | #F2B84B              |
