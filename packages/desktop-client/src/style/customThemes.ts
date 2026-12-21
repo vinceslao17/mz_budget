@@ -3,7 +3,13 @@
  */
 import { deriveAccentCss } from '@actual-app/components/themes';
 
-export const BASE_THEME_OPTIONS = ['light', 'dark', 'midnight'] as const;
+export const BASE_THEME_OPTIONS = [
+  'light',
+  'dark',
+  'midnight',
+  'actual-light',
+  'actual-dark',
+] as const;
 export type BaseTheme = (typeof BASE_THEME_OPTIONS)[number];
 
 export function isBaseTheme(value: string): value is BaseTheme {
@@ -676,7 +682,11 @@ type CustomThemeCssOptions = {
 };
 
 function toBaseTheme(value: string | undefined) {
-  return value !== undefined && isBaseTheme(value) ? value : undefined;
+  if (value === undefined || !isBaseTheme(value)) return undefined;
+  // MZ Budget: Actual's original themes derive like upstream light/dark.
+  if (value === 'actual-light') return 'light';
+  if (value === 'actual-dark') return 'dark';
+  return value;
 }
 
 function inColorScheme(scheme: 'light' | 'dark', css: string | null) {

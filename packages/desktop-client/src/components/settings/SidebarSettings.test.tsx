@@ -6,6 +6,7 @@ import { userEvent } from '@testing-library/user-event';
 import { useIsTestEnv } from '#hooks/useIsTestEnv';
 import { useSyncServerStatus } from '#hooks/useSyncServerStatus';
 import { createTestAppStore, TestProviders } from '#mocks';
+import { applyMzTerms } from '#mz/brand';
 import { mergeSyncedPrefs } from '#prefs/prefsSlice';
 
 import { SidebarSettings } from './SidebarSettings';
@@ -46,7 +47,11 @@ describe('SidebarSettings', () => {
   it('opens a hidden reports page from its row', async () => {
     renderSettings([{ id: 'reports', hidden: true }]);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Open Reports' }));
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: `Open ${applyMzTerms('Reports')}`,
+      }),
+    );
 
     expect(screen.getByText('Reports page')).toBeInTheDocument();
   });
@@ -55,7 +60,9 @@ describe('SidebarSettings', () => {
     renderSettings([{ id: 'reports', hidden: false }]);
 
     expect(
-      screen.queryByRole('button', { name: 'Open Reports' }),
+      screen.queryByRole('button', {
+        name: `Open ${applyMzTerms('Reports')}`,
+      }),
     ).not.toBeInTheDocument();
   });
 });

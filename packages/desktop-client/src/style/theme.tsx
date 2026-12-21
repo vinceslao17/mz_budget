@@ -4,6 +4,8 @@ import {
   darkThemeCss,
   lightThemeCss,
   midnightThemeCss,
+  mzDarkThemeCss,
+  mzLightThemeCss,
   paletteCss,
 } from '@actual-app/components/themes';
 import sidebarRedesignLightCss from '@actual-app/components/themes/sidebar-redesign-light.css?inline';
@@ -20,10 +22,15 @@ import {
   validateThemeCssSafely,
 } from './customThemes';
 
+// MZ Budget: the MZ themes take the `light` and `dark` keys, so "System
+// default" and every stored preference use them without loot-core changes.
+// Actual's original themes stay selectable as `actual-light` / `actual-dark`.
 const themes = {
-  light: { name: 'Light', colors: lightThemeCss },
-  dark: { name: 'Dark', colors: darkThemeCss },
+  light: { name: 'MZ', colors: mzLightThemeCss },
+  dark: { name: 'MZ Dark', colors: mzDarkThemeCss },
   midnight: { name: 'Midnight', colors: midnightThemeCss },
+  'actual-light': { name: 'Actual Light', colors: lightThemeCss },
+  'actual-dark': { name: 'Actual Dark', colors: darkThemeCss },
   auto: { name: 'System default' },
 } as const;
 

@@ -32,7 +32,7 @@ type FeatureToggleProps = {
   onDisable?: () => void;
 };
 
-function FeatureToggle({
+export function FeatureToggle({
   flag: flagName,
   disableToggle = false,
   feedbackLink,

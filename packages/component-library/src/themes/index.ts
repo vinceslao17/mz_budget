@@ -3,6 +3,7 @@ import { generatePaletteCss, generateThemeCss } from './source/generate';
 import { palette } from './source/palette';
 
 export { deriveAccentCss } from './accent';
+export { mzDarkThemeCss, mzLightThemeCss } from './mz';
 
 export const paletteCss = generatePaletteCss(palette);
 export const lightThemeCss = generateThemeCss('light', colors, palette);
