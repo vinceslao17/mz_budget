@@ -19,6 +19,7 @@ import {
 import { PrivacyFilter } from '#components/PrivacyFilter';
 import { useFormat } from '#hooks/useFormat';
 import { useSyncedPref } from '#hooks/useSyncedPref';
+import { useMzAvailableStyle } from '#mz/useMzAvailableStyle';
 import type { Binding } from '#spreadsheet';
 import { envelopeBudget, trackingBudget } from '#spreadsheet/bindings';
 
@@ -72,6 +73,8 @@ export function BalanceCell({
       : envelopeBudget.catCarryover(category.id);
 
   const format = useFormat();
+  // MZ Budget: YNAB-coloured Available pill when the MZ Plan is on.
+  const mzPillStyle = useMzAvailableStyle(category);
 
   return (
     <BalanceWithCarryover
@@ -118,6 +121,7 @@ export function BalanceCell({
             variant="bare"
             style={{
               ...PILL_STYLE,
+              ...mzPillStyle,
               // AutoTextSize leaves alignItems on the button, so set it back
               ...(hasRing && { gap: 4, alignItems: 'center' }),
               maxWidth: columnWidth,
