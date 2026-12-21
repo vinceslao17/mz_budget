@@ -4,6 +4,13 @@ Changes MZ Budget makes on top of Actual Budget. Base: Actual v26.12.0.
 
 ## Unreleased
 
+- YNAB-style Plan screen behind the `mzPlan` flag (envelope budgets): one
+  month, Ready to Assign pill with breakdown, Assign / Fix This, grid with
+  Assigned · Activity · Available pills and target progress, `+50`-style
+  math in Assigned, Move / Cover popovers, focused views (Underfunded,
+  Overfunded, Money Available, Overspent), inline add/rename/hide/delete.
+- e2e: Actual's suite runs with MZ customisations off (`src/mz/compat.ts`);
+  MZ features get their own `e2e/mz-*.test.ts`.
 - MZ theme (light + dark): teal/amber palette built on upstream tokens, passes
   every contrast pair in the theme test (upstream light misses 10). Default
   for "System default"; Actual Light/Dark still selectable.

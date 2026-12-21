@@ -1,4 +1,5 @@
-export { Budget } from '#components/budget';
+// MZ Budget: the MZ Plan when the mzPlan flag is on.
+export { MzBudgetPage as Budget } from '#components/mz/plan/MzBudgetPage';
 
 export { Schedules } from '#components/schedules';
 export { Schedules as ScheduleEdit } from '#components/schedules';

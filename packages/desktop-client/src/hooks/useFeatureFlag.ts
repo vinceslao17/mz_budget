@@ -1,5 +1,7 @@
 import type { FeatureFlag } from '@actual-app/core/types/prefs';
 
+import { isUpstreamCompat } from '#mz/compat';
+
 import { useSyncedPref } from './useSyncedPref';
 
 const DEFAULT_FEATURE_FLAG_STATE: Record<FeatureFlag, boolean> = {
@@ -15,8 +17,9 @@ const DEFAULT_FEATURE_FLAG_STATE: Record<FeatureFlag, boolean> = {
   sankeyReport: false,
   mobileCalculator: false,
   monteCarloReport: false,
-  // MZ Budget features default on (UX-SPEC §12)
-  mzTerminology: true,
+  // MZ Budget features default on (UX-SPEC §12), off in upstream e2e runs
+  mzTerminology: !isUpstreamCompat,
+  mzPlan: !isUpstreamCompat,
 };
 
 export function useFeatureFlag(name: FeatureFlag): boolean {
