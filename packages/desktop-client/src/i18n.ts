@@ -5,6 +5,7 @@ import i18n from 'i18next';
 import resourcesToBackend from 'i18next-resources-to-backend';
 
 import { languages } from './languages';
+import { mzBrandPostProcessor } from './mz/brand';
 
 export const availableLanguages = Platform.isPlaywright
   ? []
@@ -23,8 +24,11 @@ const loadLanguage = (language: string) => {
 void i18n
   .use(initReactI18next)
   .use(resourcesToBackend(loadLanguage))
+  .use(mzBrandPostProcessor)
   .init({
     lng: 'en',
+    // MZ Budget: rename the product in all UI copy (see src/mz/brand.ts)
+    postProcess: ['mzBrand'],
 
     // allow keys to be phrases having `:`, `.`
     nsSeparator: false,
