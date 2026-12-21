@@ -11,6 +11,7 @@ import { t } from 'i18next';
 import { resetApp, setAppState } from '#app/appSlice';
 import { closeModal, pushModal } from '#modals/modalsSlice';
 import { applyMzBudgetDefaults } from '#mz/budgetDefaults';
+import { applyMzReflectPreset } from '#mz/reflectPreset';
 import { loadGlobalPrefs, loadPrefs } from '#prefs/prefsSlice';
 import { createAppAsyncThunk } from '#redux';
 import { signOut } from '#users/usersSlice';
@@ -176,7 +177,10 @@ export const createBudget = createAppAsyncThunk(
     } else {
       await send('create-budget', { testMode });
       // MZ Budget: Italian formats and EUR for new budgets.
-      if (!testMode) await applyMzBudgetDefaults();
+      if (!testMode) {
+        await applyMzBudgetDefaults();
+        await applyMzReflectPreset();
+      }
     }
 
     dispatch(closeModal());
