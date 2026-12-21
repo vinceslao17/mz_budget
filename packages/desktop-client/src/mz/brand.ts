@@ -1,5 +1,7 @@
 import type { PostProcessorModule } from 'i18next';
 
+import { isUpstreamCompat } from './compat';
+
 export const MZ_APP_NAME = 'MZ Budget';
 
 // "Actual" as the product name, but not "Actual Budget": that spelling is kept
@@ -26,13 +28,14 @@ export const MZ_TERMS: Readonly<Record<string, string>> = {
 /** Event that re-renders translated text when the terminology flag changes. */
 export const MZ_TERMINOLOGY_EVENT = 'mzTerminologyChanged';
 
-let isTerminologyEnabled = true;
+let isTerminologyEnabled = !isUpstreamCompat;
 
 export function setMzTerminology(enabled: boolean) {
   isTerminologyEnabled = enabled;
 }
 
 export function rebrandText(text: string): string {
+  if (isUpstreamCompat) return text;
   return text.replace(PRODUCT_NAME, MZ_APP_NAME);
 }
 

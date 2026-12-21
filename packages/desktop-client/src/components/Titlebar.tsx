@@ -25,6 +25,7 @@ import { css } from '@emotion/css';
 
 import { sync } from '#app/appSlice';
 import { SharedArrayBufferWarning } from '#components/SharedArrayBufferWarning';
+import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useGlobalPref } from '#hooks/useGlobalPref';
 import { useIsTestEnv } from '#hooks/useIsTestEnv';
 import { useNavigate } from '#hooks/useNavigate';
@@ -253,6 +254,12 @@ function ServerSyncButton({ style, isMobile = false }: ServerSyncButtonProps) {
 
 function BudgetTitlebar() {
   const [maxMonths, setMaxMonthsPref] = useGlobalPref('maxMonths');
+  // MZ Budget: the MZ Plan shows one month, so no month-count selector.
+  const isMzPlan = useFeatureFlag('mzPlan');
+  const [budgetType = 'envelope'] = useSyncedPref('budgetType');
+  if (isMzPlan && budgetType === 'envelope') {
+    return null;
+  }
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>

@@ -12,6 +12,7 @@ import type { DarkTheme, Theme } from '@actual-app/core/types/prefs';
 import { css } from '@emotion/css';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
+import { isUpstreamCompat } from '#mz/compat';
 import {
   darkThemeOptions,
   themeOptions,
@@ -79,7 +80,7 @@ export function ThemeSettings() {
 
   const buildLightOptions = useCallback(() => {
     const options: Array<readonly [string, string] | typeof Menu.line> = [
-      ['light', t('MZ')],
+      ['light', isUpstreamCompat ? t('Light') : t('MZ')],
     ];
     if (installedCustomLightTheme) {
       options.push([

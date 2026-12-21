@@ -19,6 +19,12 @@ export function MzFeatures() {
           YNAB-style terms (Ready to Assign, Assigned, Plan, Reflect)
         </Trans>
       </FeatureToggle>
+      <FeatureToggle flag="mzPlan">
+        <Trans>
+          YNAB-style Plan screen (one month, Ready to Assign pill, focused
+          views)
+        </Trans>
+      </FeatureToggle>
     </SettingsGroup>
   );
 }

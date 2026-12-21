@@ -114,6 +114,21 @@ Map of the upstream code MZ Budget builds on. Paths are relative to
   `desktop-client/src/hooks/useFeatureFlag.ts`; toggles in
   `components/settings/Experimental.tsx`. Stored as synced pref
   `flags.<name>`.
+- MZ flags (`mzTerminology`, `mzPlan`, …) default on, toggled in
+  Settings → Experimental → "MZ Budget features" (`components/mz/MzFeatures.tsx`).
+- **e2e compat mode** (`desktop-client/src/mz/compat.ts`): under Playwright
+  the MZ brand text, terminology, theme and flags are off, so Actual's own
+  e2e suite still guards upstream behaviour. MZ e2e tests
+  (`e2e/mz-*.test.ts`) opt in with `localStorage['mz-e2e'] = 'true'`.
+
+## MZ Plan (`components/mz/plan/`)
+
+- `MzBudgetPage` picks `MzPlan` (flag on, envelope budget) or Actual's
+  `Budget`. `MzPlan` reads Actual's spreadsheet bindings
+  (`envelopeBudget.*`) and dispatches Actual's budget actions
+  (`useBudgetActions`): no budget math of its own.
+- Pure logic in `src/mz/plan.ts` (pill state, needed, focused views, `+50`
+  math) and `src/mz/planStore.ts` (per-category snapshots for chip counts).
 
 ## Config / deployment
 

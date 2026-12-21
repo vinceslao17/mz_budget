@@ -12,6 +12,7 @@ import sidebarRedesignLightCss from '@actual-app/components/themes/sidebar-redes
 import type { DarkTheme, Theme } from '@actual-app/core/types/prefs';
 
 import { useGlobalPref } from '#hooks/useGlobalPref';
+import { isUpstreamCompat } from '#mz/compat';
 
 import {
   buildCustomThemeCss,
@@ -26,8 +27,13 @@ import {
 // default" and every stored preference use them without loot-core changes.
 // Actual's original themes stay selectable as `actual-light` / `actual-dark`.
 const themes = {
-  light: { name: 'MZ', colors: mzLightThemeCss },
-  dark: { name: 'MZ Dark', colors: mzDarkThemeCss },
+  // Upstream e2e runs keep Actual's themes under these keys (#mz/compat).
+  light: isUpstreamCompat
+    ? { name: 'Light', colors: lightThemeCss }
+    : { name: 'MZ', colors: mzLightThemeCss },
+  dark: isUpstreamCompat
+    ? { name: 'Dark', colors: darkThemeCss }
+    : { name: 'MZ Dark', colors: mzDarkThemeCss },
   midnight: { name: 'Midnight', colors: midnightThemeCss },
   'actual-light': { name: 'Actual Light', colors: lightThemeCss },
   'actual-dark': { name: 'Actual Dark', colors: darkThemeCss },
