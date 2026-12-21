@@ -123,3 +123,6 @@ actual.config.js
 
 # Mac App Store provisioning profiles, downloaded per machine
 packages/desktop-electron/mas/*.provisionprofile
+
+# MZ Budget: private notes must never be committed (public fork)
+SERVER-NOTES.md
