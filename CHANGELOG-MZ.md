@@ -4,6 +4,17 @@ Changes MZ Budget makes on top of Actual Budget. Base: Actual v26.12.0.
 
 ## Unreleased
 
+- Plan Inspector (right panel): month summary, Auto-Assign (Underfunded,
+  Assigned/Spent Last Month, averages, Reduce Overfunding, Reset), category
+  details with Available breakdown, notes.
+- YNAB targets: Weekly / Monthly / Yearly / Custom (every N months) with
+  "Set aside" or "Refill up to", and "Have a balance of" (optionally by a
+  date). Progress bars in the grid, "X more needed" text, snooze per month.
+- New budgets start in EUR, DD/MM/YYYY, 1.000,33, week from Monday, and
+  Reflect opens with YNAB's five reports.
+- Actual's redesigned sidebar (account groups, closed accounts, sync status),
+  kept dark. YNAB-coloured Available pills on mobile.
+- `mz-docs/MULTI-USER.md`: separate budgets for more people on one server.
 - YNAB-style Plan screen behind the `mzPlan` flag (envelope budgets): one
   month, Ready to Assign pill with breakdown, Assign / Fix This, grid with
   Assigned · Activity · Available pills and target progress, `+50`-style
