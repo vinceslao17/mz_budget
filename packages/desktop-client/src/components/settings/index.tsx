@@ -19,6 +19,7 @@ import { closeBudget } from '#budgetfiles/budgetfilesSlice';
 import { Link } from '#components/common/Link';
 import { Checkbox, FormField, FormLabel } from '#components/forms';
 import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
+import { MzCreditsRow } from '#components/mz/MzCreditsRow';
 import { MobilePageHeader, Page } from '#components/Page';
 import { useServerURL, useServerVersion } from '#components/ServerContext';
 import { useFeatureFlag } from '#hooks/useFeatureFlag';
@@ -71,6 +72,7 @@ function About() {
         </Trans>
       }
     >
+      <MzCreditsRow />
       <SettingsRow
         title={t('Client version')}
         control={

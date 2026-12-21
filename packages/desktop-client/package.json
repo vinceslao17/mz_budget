@@ -133,7 +133,8 @@
     "#transactions/*": "./src/transactions/*.ts",
     "#undo/*": "./src/undo/*.ts",
     "#users/*": "./src/users/*.ts",
-    "#util/*": "./src/util/*.ts"
+    "#util/*": "./src/util/*.ts",
+    "#mz/*": "./src/mz/*.ts"
   },
   "scripts": {
     "start": "cross-env PORT=3001 vite",

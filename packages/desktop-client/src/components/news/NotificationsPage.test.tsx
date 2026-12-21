@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TestProviders } from '#mocks';
+import { rebrandText } from '#mz/brand';
 import type { NewsEntry } from '#news/types';
 
 import { NotificationsPage } from './NotificationsPage';
@@ -162,7 +163,9 @@ describe('NotificationsPage', () => {
     renderPage();
 
     expect(
-      screen.getByText('Update Actual to see the latest notifications.'),
+      screen.getByText(
+        rebrandText('Update Actual to see the latest notifications.'),
+      ),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Try again' }),

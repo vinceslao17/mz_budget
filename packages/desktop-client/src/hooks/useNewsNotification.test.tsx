@@ -6,6 +6,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createTestAppStore, resetTestProviders, TestProviders } from '#mocks';
+import { rebrandText } from '#mz/brand';
 import { newsFeedFixture } from '#news/fixtures';
 
 import { useNewsNotification } from './useNewsNotification';
@@ -68,7 +69,7 @@ describe('useNewsNotification', () => {
     );
     expect(store.getState().notifications.notifications[0]).toMatchObject({
       id: 'news-release-notification',
-      title: "What's new in Actual 99.9.9",
+      title: rebrandText("What's new in Actual 99.9.9"),
       sticky: true,
     });
   });
@@ -97,7 +98,7 @@ describe('useNewsNotification', () => {
       expect(store.getState().notifications.notifications).toHaveLength(1),
     );
     const notification = store.getState().notifications.notifications[0];
-    expect(notification.title).toBe("What's new in Actual 99.9.9");
+    expect(notification.title).toBe(rebrandText("What's new in Actual 99.9.9"));
 
     notification.onClose?.();
 
