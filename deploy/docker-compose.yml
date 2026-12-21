@@ -1,0 +1,32 @@
+# MZ Budget on maggioflix. Run through ./deploy.sh (it sets the variables).
+# No public port: Cloudflare Tunnel reaches the container by name on the
+# existing `maggio_default` network. 127.0.0.1:5006 is for local checks only.
+name: mz-budget
+
+services:
+  mz-budget:
+    image: mz-budget:${MZ_BUDGET_TAG:-latest}
+    container_name: mz-budget
+    # Run as the host user so the bind-mounted data stays owned by it.
+    user: '${MZ_BUDGET_UID:-1000}:${MZ_BUDGET_GID:-1000}'
+    environment:
+      ACTUAL_LOGIN_METHOD: password
+      # Only the Docker network cloudflared sits on may set X-Forwarded-For.
+      ACTUAL_TRUSTED_PROXIES: 172.21.0.0/16
+    volumes:
+      - ${MZ_BUDGET_DATA:?set MZ_BUDGET_DATA}:/data
+    ports:
+      - '127.0.0.1:5006:5006'
+    networks:
+      - maggio_default
+    healthcheck:
+      test: ['CMD-SHELL', 'node build/scripts/health-check.js']
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+networks:
+  maggio_default:
+    external: true
