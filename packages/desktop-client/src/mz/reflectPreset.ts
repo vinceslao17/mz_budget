@@ -1,7 +1,6 @@
 import { send } from '@actual-app/core/platform/client/connection';
+import * as monthUtils from '@actual-app/core/shared/months';
 import type { CustomReportEntity } from '@actual-app/core/types/models';
-
-import { defaultReport } from '#components/reports/ReportOptions';
 
 import { isUpstreamCompat } from './compat';
 
@@ -23,9 +22,10 @@ export async function applyMzReflectPreset() {
   }
 
   async function createReport(overrides: Partial<CustomReportEntity>) {
-    const { id: _id, ...base } = defaultReport;
     return send('report/create', {
-      ...base,
+      ...REPORT_BASE,
+      startDate: monthUtils.subMonths(monthUtils.currentMonth(), 5) + '-01',
+      endDate: monthUtils.currentDay(),
       ...overrides,
     } as CustomReportEntity);
   }
@@ -95,3 +95,28 @@ export async function applyMzReflectPreset() {
     } as Parameters<typeof send<'dashboard-add-widget'>>[1]);
   }
 }
+
+// Mirrors Actual's `defaultReport` (components/reports/ReportOptions.ts),
+// which can't be imported here: it calls t() at module load, before i18n.
+const REPORT_BASE: Omit<CustomReportEntity, 'id' | 'name'> = {
+  startDate: '',
+  endDate: '',
+  isDateStatic: false,
+  dateRange: 'Last 6 months',
+  mode: 'total',
+  groupBy: 'Category',
+  tagScope: { mode: 'all' },
+  interval: 'Monthly',
+  balanceType: 'Payment',
+  sortBy: 'desc',
+  showEmpty: false,
+  showOffBudget: false,
+  showHiddenCategories: true,
+  includeCurrentInterval: true,
+  showUncategorized: true,
+  trimIntervals: false,
+  showTrendLines: false,
+  graphType: 'BarGraph',
+  conditions: [],
+  conditionsOp: 'and',
+};
