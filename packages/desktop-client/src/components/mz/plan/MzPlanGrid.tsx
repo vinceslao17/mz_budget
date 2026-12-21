@@ -13,7 +13,7 @@ import { css } from '@emotion/css';
 import { useLocalPref } from '#hooks/useLocalPref';
 import type { FocusedView } from '#mz/plan';
 import { matchesFocusedView } from '#mz/plan';
-import { usePlanStore, usePlanVersion } from '#mz/planStore';
+import { usePlanSnapshots } from '#mz/planStore';
 
 import type { EditDirection } from './MzCategoryRow';
 import { MzCategoryRow } from './MzCategoryRow';
@@ -24,6 +24,8 @@ type MzPlanGridProps = {
   groups: CategoryGroupEntity[];
   month: string;
   view: FocusedView;
+  selectedId: string | null;
+  onSelect: (id: string) => void;
   onBudgetAction: (type: string, args: Record<string, unknown>) => void;
   onSaveCategory: (category: CategoryEntity) => void;
   onDeleteCategory: (id: CategoryEntity['id']) => void;
@@ -43,6 +45,8 @@ export function MzPlanGrid({
   groups,
   month,
   view,
+  selectedId,
+  onSelect,
   onBudgetAction,
   onSaveCategory,
   onDeleteCategory,
@@ -50,8 +54,7 @@ export function MzPlanGrid({
   onDeleteGroup,
 }: MzPlanGridProps) {
   const { t } = useTranslation();
-  const store = usePlanStore();
-  usePlanVersion();
+  const snapshots = usePlanSnapshots();
   const [collapsedPref, setCollapsedPref] = useLocalPref('budget.collapsed');
   const collapsed = collapsedPref ?? [];
   const [showHiddenPref, setShowHiddenPref] = useLocalPref(
@@ -70,7 +73,7 @@ export function MzPlanGrid({
     }));
 
   function isShown(category: CategoryEntity) {
-    const snapshot = store.get(category.id);
+    const snapshot = snapshots.get(category.id);
     return !snapshot || matchesFocusedView(snapshot, view);
   }
 
@@ -199,6 +202,8 @@ export function MzPlanGrid({
                 view={view}
                 isCollapsed={isCollapsed}
                 isEditing={editingId === category.id}
+                isSelected={selectedId === category.id}
+                onSelect={() => onSelect(category.id)}
                 onStartEdit={() => setEditingId(category.id)}
                 onEndEdit={direction => endEdit(category.id, direction)}
                 onBudgetAction={onBudgetAction}

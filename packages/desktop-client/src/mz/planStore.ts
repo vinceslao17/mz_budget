@@ -27,9 +27,13 @@ export function createPlanStore() {
   const listeners = new Set<() => void>();
   let counts = EMPTY_COUNTS;
   let version = 0;
+  // Replaced (never mutated) on every change, so React and the React
+  // Compiler see a new value when a snapshot changes.
+  let snapshotMap: ReadonlyMap<string, CategorySnapshot> = new Map();
 
   function notify() {
     version += 1;
+    snapshotMap = new Map(snapshots);
     listeners.forEach(listener => listener());
   }
 
@@ -63,8 +67,12 @@ export function createPlanStore() {
         snapshot.state,
         snapshot.isOverfunded,
         snapshot.isSnoozed,
-        snapshot.balance > 0,
+        snapshot.balance,
+        snapshot.budgeted,
+        snapshot.activity,
         snapshot.needed,
+        snapshot.progress,
+        snapshot.overfundedBy,
       ].join('|');
       if (keys.get(id) !== key) {
         keys.set(id, key);
@@ -80,6 +88,8 @@ export function createPlanStore() {
       }
     },
     get: (id: string) => snapshots.get(id),
+    entries: () => [...snapshots.entries()],
+    getSnapshotMap: () => snapshotMap,
     getCounts: () => counts,
     /** Changes whenever any category's view-relevant state changes. */
     getVersion: () => version,
@@ -102,10 +112,19 @@ export function usePlanStore() {
   return store;
 }
 
-/** Re-renders the caller whenever a category's view-relevant state changes. */
+/** Re-renders the caller whenever any category's values or state change. */
 export function usePlanVersion() {
   const store = usePlanStore();
   return useSyncExternalStore(store.subscribe, store.getVersion);
+}
+
+/**
+ * All category snapshots as an immutable map; read snapshots through this
+ * in render (not `store.get`) so memoised components update.
+ */
+export function usePlanSnapshots() {
+  const store = usePlanStore();
+  return useSyncExternalStore(store.subscribe, store.getSnapshotMap);
 }
 
 export function usePlanCounts() {

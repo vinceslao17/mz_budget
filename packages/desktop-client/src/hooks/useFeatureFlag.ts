@@ -5,7 +5,8 @@ import { isUpstreamCompat } from '#mz/compat';
 import { useSyncedPref } from './useSyncedPref';
 
 const DEFAULT_FEATURE_FLAG_STATE: Record<FeatureFlag, boolean> = {
-  newSidebarUI: false,
+  // MZ Budget: Actual's redesigned sidebar is the MZ sidebar (UX-SPEC §4)
+  newSidebarUI: !isUpstreamCompat,
   goalTemplatesEnabled: false,
   goalTemplatesUIEnabled: false,
   actionTemplating: false,

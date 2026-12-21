@@ -132,8 +132,10 @@ export function ThemeStyle() {
 
   if (!themeColors) return null;
 
+  // MZ Budget: only Actual's own light theme gets the light redesigned
+  // sidebar; the MZ theme keeps its dark sidebar (UX-SPEC §4).
   const sidebarRedesignCss =
-    themeColors === themes.light.colors &&
+    themeColors === lightThemeCss &&
     usesRedesignSidebarPalette(
       [customLightTheme?.cssContent, customCssOverride]
         .map(css => validateThemeCssSafely(css))

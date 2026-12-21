@@ -106,3 +106,25 @@ describe('resolveAssignedInput', () => {
     expect(resolveAssignedInput('+25', '')).toBe('0+25');
   });
 });
+
+describe('categorySnapshot with an MZ target', () => {
+  it('uses the target result and keeps overspent first', () => {
+    const target = { needed: 2000, progress: 60, overfundedBy: 0 };
+    expect(
+      categorySnapshot({ balance: 3000, budgeted: 3000, target }),
+    ).toMatchObject({ state: 'underfunded', needed: 2000, progress: 60 });
+    expect(
+      categorySnapshot({ balance: -1, budgeted: 3000, target }).state,
+    ).toBe('overspent');
+  });
+
+  it('a snoozed target needs nothing and shows no progress', () => {
+    const s = categorySnapshot({
+      balance: 0,
+      budgeted: 0,
+      target: { needed: 2000, progress: 0, overfundedBy: 0 },
+      isSnoozed: true,
+    });
+    expect(s).toMatchObject({ state: 'zero', needed: 0, progress: null });
+  });
+});

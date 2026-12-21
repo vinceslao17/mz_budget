@@ -21,6 +21,8 @@ export type FeatureFlag =
 export type SyncedPrefs = Partial<
   Record<
     | 'budgetType'
+    // MZ Budget: targets, snoozes and other per-budget MZ settings
+    | `mz.${string}`
     | 'upcomingScheduledTransactionLength'
     | 'firstDayOfWeekIdx'
     | 'dateFormat'
