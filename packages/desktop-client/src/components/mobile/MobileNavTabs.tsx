@@ -18,6 +18,8 @@ import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 import { useDrag } from '@use-gesture/react';
 
+import { MzTabBar } from '#components/mz/mobile/MzTabBar';
+import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useIsTestEnv } from '#hooks/useIsTestEnv';
 import { useScrollListener } from '#hooks/useScrollListener';
 import { setNotificationInset } from '#notifications/notificationsSlice';
@@ -36,6 +38,11 @@ const NOTIFICATION_GAP = 15;
 export const MOBILE_NAV_HEIGHT = ROW_HEIGHT + PILL_HEIGHT;
 
 export function MobileNavTabs() {
+  const isMzMobile = useFeatureFlag('mzMobile');
+  return isMzMobile ? <MzTabBar /> : <ActualNavTabs />;
+}
+
+function ActualNavTabs() {
   const { t } = useTranslation();
   const { isNarrowWidth } = useResponsive();
   const isTestEnv = useIsTestEnv();

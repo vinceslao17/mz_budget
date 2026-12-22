@@ -54,27 +54,7 @@ export function MzInspector({
   onApply,
 }: MzInspectorProps) {
   const snapshots = usePlanSnapshots();
-  const history = useMonthHistory(month, AVERAGE_MONTHS, firstMonth);
-
-  function autoAssignInput(ids: string[]): AutoAssignCategory[] {
-    return ids.flatMap(id => {
-      const snapshot = snapshots.get(id);
-      if (!snapshot) return [];
-      return [
-        {
-          id,
-          budgeted: snapshot.budgeted,
-          activity: snapshot.activity,
-          balance: snapshot.balance,
-          needed: snapshot.needed,
-          overfundedBy: snapshot.overfundedBy,
-          lastMonthBudgeted: history[0]?.get(`budget-${id}`) ?? 0,
-          lastMonthActivity: history[0]?.get(`sum-amount-${id}`) ?? 0,
-          history: historyFor(history, id),
-        },
-      ];
-    });
-  }
+  const autoAssignInput = useAutoAssignInput(month, firstMonth);
 
   return (
     <View
@@ -115,6 +95,32 @@ export function MzInspector({
       )}
     </View>
   );
+}
+
+/** What Auto-Assign needs to know about the given categories. */
+export function useAutoAssignInput(month: string, firstMonth: string) {
+  const snapshots = usePlanSnapshots();
+  const history = useMonthHistory(month, AVERAGE_MONTHS, firstMonth);
+
+  return function autoAssignInput(ids: string[]): AutoAssignCategory[] {
+    return ids.flatMap(id => {
+      const snapshot = snapshots.get(id);
+      if (!snapshot) return [];
+      return [
+        {
+          id,
+          budgeted: snapshot.budgeted,
+          activity: snapshot.activity,
+          balance: snapshot.balance,
+          needed: snapshot.needed,
+          overfundedBy: snapshot.overfundedBy,
+          lastMonthBudgeted: history[0]?.get(`budget-${id}`) ?? 0,
+          lastMonthActivity: history[0]?.get(`sum-amount-${id}`) ?? 0,
+          history: historyFor(history, id),
+        },
+      ];
+    });
+  };
 }
 
 function historyFor(history: MonthValues[], id: string) {
@@ -180,7 +186,7 @@ function Line({
   );
 }
 
-function MonthSummary({ month }: { month: string }) {
+export function MonthSummary({ month }: { month: string }) {
   const { t } = useTranslation();
   const locale = useLocale();
   const assigned = -(useEnvelopeSheetValue(envelopeBudget.totalBudgeted) ?? 0);
@@ -212,7 +218,7 @@ type AutoAssignProps = {
   isSingle?: boolean;
 };
 
-function AutoAssign({ categories, onApply, isSingle }: AutoAssignProps) {
+export function AutoAssign({ categories, onApply, isSingle }: AutoAssignProps) {
   const { t } = useTranslation();
   const format = useFormat();
   const [preview, setPreview] = useState<AutoAssignOption | null>(null);
@@ -309,13 +315,16 @@ type CategoryDetailsProps = {
   month: string;
   onClose: () => void;
   autoAssign: ReactNode;
+  /** The phone sheet already shows the name and a close button. */
+  isInSheet?: boolean;
 };
 
-function CategoryDetails({
+export function CategoryDetails({
   category,
   month,
   onClose,
   autoAssign,
+  isInSheet,
 }: CategoryDetailsProps) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -343,21 +352,25 @@ function CategoryDetails({
     <>
       <Card
         title={
-          <>
-            <span
-              style={{
-                textTransform: 'none',
-                letterSpacing: 0,
-                fontSize: 16,
-                color: theme.pageTextDark,
-              }}
-            >
-              {category.name}
-            </span>
-            <Button variant="bare" aria-label={t('Close')} onPress={onClose}>
-              <SvgClose width={10} height={10} />
-            </Button>
-          </>
+          isInSheet ? (
+            t('Balance')
+          ) : (
+            <>
+              <span
+                style={{
+                  textTransform: 'none',
+                  letterSpacing: 0,
+                  fontSize: 16,
+                  color: theme.pageTextDark,
+                }}
+              >
+                {category.name}
+              </span>
+              <Button variant="bare" aria-label={t('Close')} onPress={onClose}>
+                <SvgClose width={10} height={10} />
+              </Button>
+            </>
+          )
         }
       >
         <Line label={t('Available Balance')} value={balance} isStrong />

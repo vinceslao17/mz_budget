@@ -34,6 +34,9 @@ vi.mock('#hooks/useScrollListener', () => ({
   },
 }));
 
+// MZ Budget: this covers Actual's navbar, shown when `mzMobile` is off.
+vi.mock('#hooks/useFeatureFlag', () => ({ useFeatureFlag: () => false }));
+
 describe('MobileNavTabs', () => {
   beforeEach(() => {
     mockIsNarrowWidth = true;

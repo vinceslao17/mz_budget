@@ -14,7 +14,8 @@ export type FeatureFlag =
   // MZ Budget
   | 'mzTerminology'
   | 'mzPlan'
-  | 'mzRegister';
+  | 'mzRegister'
+  | 'mzMobile';
 
 /**
  * Cross-device preferences. These sync across devices when they are changed.

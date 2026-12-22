@@ -28,6 +28,9 @@ export function MzFeatures() {
       <FeatureToggle flag="mzRegister">
         <Trans>Approve imported transactions</Trans>
       </FeatureToggle>
+      <FeatureToggle flag="mzMobile">
+        <Trans>YNAB-style phone screens (Home, Plan, card review)</Trans>
+      </FeatureToggle>
     </SettingsGroup>
   );
 }
