@@ -4,6 +4,7 @@ Changes MZ Budget makes on top of Actual Budget. Base: Actual v26.12.0.
 
 ## Unreleased
 
+- Enable Banking consent lasts up to 180 days (the bank's maximum).
 - Imported transactions wait for approval: tinted rows, "N transactions to
   approve" banner with Approve all, Approve in the selection menu; editing a
   row approves it. Flag `mzRegister`.
