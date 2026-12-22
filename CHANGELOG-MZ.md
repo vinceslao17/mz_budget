@@ -4,6 +4,8 @@ Changes MZ Budget makes on top of Actual Budget. Base: Actual v26.12.0.
 
 ## Unreleased
 
+- Plan on desktop: the month's Auto-Assign moved from the Inspector into the
+  Assign button (tabs Auto / Manually), as in YNAB.
 - YNAB-style phone screens (flag `mzMobile`): Home, Plan, Spending, Accounts
   and Reflect tabs with a floating add button; Assign button with Auto-Assign;
   per-category sheet (assign with + / −, move money, target); card review:
