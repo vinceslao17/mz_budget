@@ -48,3 +48,4 @@ New files added by MZ Budget are not listed.
 | 2026-12-22 | `packages/desktop-client/src/components/transactions/{TransactionList,TransactionsTable,SelectedTransactionsButton}.tsx` | Banner, row tint, Approve action, approve on edit | Behind `mzRegister` | feat/mz-register |
 | 2026-12-22 | `packages/desktop-client/src/components/accounts/{Account,Header}.tsx` | `onBatchApprove` refreshes the register | Same | feat/mz-register |
 | 2026-12-22 | `packages/loot-core/src/types/prefs.ts` + `useFeatureFlag.ts` | Flag `mzRegister` | MZ feature flags | feat/mz-register |
+| 2026-12-22 | `packages/sync-server/src/app-enablebanking/services/enablebanking-service.ts` (+ spec) | Consent cap 90 → 180 days (bank maximum still respected; 90 if none stated) | Re-link the bank twice a year instead of four times | feat/mz-consent |

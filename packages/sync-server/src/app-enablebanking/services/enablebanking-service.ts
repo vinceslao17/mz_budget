@@ -420,15 +420,12 @@ export const enableBankingService = {
     psuType: PsuType = 'personal',
     psuHeaders?: PsuHeaders,
   ): Promise<EnableBankingAuthResponse> {
-    const DEFAULT_CONSENT_DAYS = 90;
-    const defaultMs = DEFAULT_CONSENT_DAYS * 24 * 60 * 60 * 1000;
-
-    // Respect the ASPSP's maximum_consent_validity (in seconds) if provided,
-    // capping at our default of 90 days.
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    // MZ: ask for the bank's maximum, up to 180 days; 90 if the bank states none.
     const consentMs =
       maxConsentValidity != null && maxConsentValidity > 0
-        ? Math.min(maxConsentValidity * 1000, defaultMs)
-        : defaultMs;
+        ? Math.min(maxConsentValidity * 1000, 180 * DAY_MS)
+        : 90 * DAY_MS;
 
     const validUntil = new Date(Date.now() + consentMs);
 

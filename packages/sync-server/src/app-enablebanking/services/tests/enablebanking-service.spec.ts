@@ -234,7 +234,7 @@ describe('enableBankingService', () => {
       expect(diffDays).toBeLessThanOrEqual(31);
     });
 
-    it('caps consent at 90 days when maxConsentValidity exceeds it', async () => {
+    it('caps consent at 180 days when maxConsentValidity exceeds it', async () => {
       mockFetchResponse(mockAuthResponse);
 
       const oneYearInSeconds = 365 * 24 * 60 * 60;
@@ -250,8 +250,8 @@ describe('enableBankingService', () => {
       const diffDays = Math.round(
         (validUntil.getTime() - Date.now()) / (1000 * 60 * 60 * 24),
       );
-      expect(diffDays).toBeGreaterThanOrEqual(89);
-      expect(diffDays).toBeLessThanOrEqual(91);
+      expect(diffDays).toBeGreaterThanOrEqual(179);
+      expect(diffDays).toBeLessThanOrEqual(181);
     });
 
     it('falls back to 90 days when maxConsentValidity is 0', async () => {
