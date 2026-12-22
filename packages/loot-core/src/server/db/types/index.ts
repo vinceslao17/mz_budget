@@ -205,6 +205,7 @@ export type DbTransaction = {
   transferred_id?: DbTransaction['id'] | null;
   schedule?: DbSchedule['id'] | null;
   starting_balance_flag: 1 | 0;
+  mz_unapproved: 1 | 0;
   tombstone: 1 | 0;
   cleared: 1 | 0;
   reconciled: 1 | 0;
@@ -312,6 +313,7 @@ export type DbViewTransactionInternal = {
   error: DbTransaction['error'] | null;
   imported_payee: DbTransaction['imported_description'] | null;
   starting_balance_flag: DbTransaction['starting_balance_flag'] | null;
+  mz_unapproved: DbTransaction['mz_unapproved'] | null;
   transfer_id: DbTransaction['transferred_id'] | null;
   schedule: DbSchedule['id'] | null;
   sort_order: DbTransaction['sort_order'];

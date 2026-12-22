@@ -14,6 +14,7 @@ import { validForTransfer } from '@actual-app/core/shared/transfer';
 import type { TransactionEntity } from '@actual-app/core/types/models';
 
 import { SelectedItemsButton } from '#components/table';
+import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useSchedules } from '#hooks/useSchedules';
 import { useSelectedItems } from '#hooks/useSelected';
 import { pushModal } from '#modals/modalsSlice';
@@ -23,6 +24,8 @@ type SelectedTransactionsButtonProps = {
   getTransaction: (id: string) => TransactionEntity | undefined;
   onShow: (selectedIds: string[]) => void;
   onDuplicate: (selectedIds: string[]) => void;
+  /** MZ Budget: approve imported transactions */
+  onApprove: (selectedIds: string[]) => void;
   onDelete: (selectedIds: string[]) => void;
   onEdit: (
     type:
@@ -54,6 +57,7 @@ export function SelectedTransactionsButton({
   getTransaction,
   onShow,
   onDuplicate,
+  onApprove,
   onDelete,
   onEdit,
   onLinkSchedule,
@@ -71,6 +75,9 @@ export function SelectedTransactionsButton({
   const dispatch = useDispatch();
   const selectedItems = useSelectedItems();
   const selectedIds = useMemo(() => [...selectedItems], [selectedItems]);
+  const isMzRegister = useFeatureFlag('mzRegister');
+  const canApprove =
+    isMzRegister && selectedIds.some(id => getTransaction(id)?.mz_unapproved);
 
   const scheduleIds = useMemo(() => {
     return selectedIds
@@ -324,6 +331,9 @@ export function SelectedTransactionsButton({
                 ({ name: 'complete', text: t('Mark as completed') } as const),
             ]
           : [
+              ...(canApprove
+                ? [{ name: 'mz-approve', text: t('Approve') } as const]
+                : []),
               { name: 'show', text: t('Show'), key: 'F' } as const,
               {
                 name: 'duplicate',
@@ -411,6 +421,9 @@ export function SelectedTransactionsButton({
       ]}
       onSelect={name => {
         switch (name) {
+          case 'mz-approve':
+            onApprove(selectedIds);
+            break;
           case 'show':
             onShow(selectedIds);
             break;

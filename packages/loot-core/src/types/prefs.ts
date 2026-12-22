@@ -13,7 +13,8 @@ export type FeatureFlag =
   | 'monteCarloReport'
   // MZ Budget
   | 'mzTerminology'
-  | 'mzPlan';
+  | 'mzPlan'
+  | 'mzRegister';
 
 /**
  * Cross-device preferences. These sync across devices when they are changed.

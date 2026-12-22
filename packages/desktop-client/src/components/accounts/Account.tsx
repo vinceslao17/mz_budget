@@ -84,6 +84,7 @@ import {
   replaceModal,
 } from '#modals/modalsSlice';
 import type { ConfirmTransactionEditReason } from '#modals/modalsSlice';
+import { approveTransactions } from '#mz/approve';
 import { addNotification } from '#notifications/notificationsSlice';
 import { useCreatePayeeMutation } from '#payees';
 import * as queries from '#queries';
@@ -1232,6 +1233,10 @@ class AccountInternal extends PureComponent<
     });
   };
 
+  onBatchApprove = (ids: string[]) => {
+    void approveTransactions(ids).then(this.refetchTransactions);
+  };
+
   onBatchDelete = (ids: string[]) => {
     void this.props.onBatchDelete({ ids, onSuccess: this.refetchTransactions });
   };
@@ -1974,6 +1979,7 @@ class AccountInternal extends PureComponent<
                 onSync={this.onSync}
                 onImport={this.onImport}
                 onBatchDelete={this.onBatchDelete}
+                onBatchApprove={this.onBatchApprove}
                 onBatchDuplicate={this.onBatchDuplicate}
                 onRunRules={this.onRunRules}
                 onBatchEdit={this.onBatchEdit}

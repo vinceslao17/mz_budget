@@ -792,6 +792,11 @@ export async function reconcileTransactions(
     t.sort_order ??= now - index * TRANSACTION_SORT_INCREMENT;
   });
 
+  // MZ Budget: everything that arrives from a bank or a file needs approval
+  added.forEach(t => {
+    t.mz_unapproved = true;
+  });
+
   if (!isPreview) {
     await createNewPayees(payeesToCreate, [...added, ...updated]);
     await batchUpdateTransactions({ added, updated });

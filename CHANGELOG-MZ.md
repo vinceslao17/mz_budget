@@ -4,6 +4,9 @@ Changes MZ Budget makes on top of Actual Budget. Base: Actual v26.12.0.
 
 ## Unreleased
 
+- Imported transactions wait for approval: tinted rows, "N transactions to
+  approve" banner with Approve all, Approve in the selection menu; editing a
+  row approves it. Flag `mzRegister`.
 - Plan Inspector (right panel): month summary, Auto-Assign (Underfunded,
   Assigned/Spent Last Month, averages, Reduce Overfunding, Reset), category
   details with Available breakdown, notes.
