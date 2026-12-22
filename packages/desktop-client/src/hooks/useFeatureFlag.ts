@@ -21,6 +21,7 @@ const DEFAULT_FEATURE_FLAG_STATE: Record<FeatureFlag, boolean> = {
   // MZ Budget features default on (UX-SPEC §12), off in upstream e2e runs
   mzTerminology: !isUpstreamCompat,
   mzPlan: !isUpstreamCompat,
+  mzRegister: !isUpstreamCompat,
 };
 
 export function useFeatureFlag(name: FeatureFlag): boolean {

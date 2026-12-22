@@ -100,6 +100,9 @@ type AccountHeaderProps = {
   onBatchEdit: ComponentProps<typeof SelectedTransactionsButton>['onEdit'];
   onRunRules: ComponentProps<typeof SelectedTransactionsButton>['onRunRules'];
   onBatchDelete: ComponentProps<typeof SelectedTransactionsButton>['onDelete'];
+  onBatchApprove: ComponentProps<
+    typeof SelectedTransactionsButton
+  >['onApprove'];
   onBatchDuplicate: ComponentProps<
     typeof SelectedTransactionsButton
   >['onDuplicate'];
@@ -164,6 +167,7 @@ export function AccountHeader({
   onMenuSelect,
   onReconcile,
   onBatchDelete,
+  onBatchApprove,
   onBatchDuplicate,
   onBatchEdit,
   onBatchLinkSchedule,
@@ -388,6 +392,7 @@ export function AccountHeader({
               getTransaction={id => transactions.find(t => t.id === id)}
               onShow={onShowTransactions}
               onDuplicate={onBatchDuplicate}
+              onApprove={onBatchApprove}
               onDelete={onBatchDelete}
               onEdit={onBatchEdit}
               onRunRules={onRunRules}

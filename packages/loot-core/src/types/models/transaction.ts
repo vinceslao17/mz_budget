@@ -19,6 +19,8 @@ export type TransactionEntity = {
   imported_id?: string;
   imported_payee?: string;
   starting_balance_flag?: boolean;
+  /** MZ Budget: imported and not yet approved by the user */
+  mz_unapproved?: boolean;
   transfer_id?: TransactionEntity['id'];
   sort_order?: number;
   cleared?: boolean;

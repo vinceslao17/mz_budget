@@ -54,6 +54,8 @@ export const schema = {
     tombstone: f('boolean'),
     schedule: f('id', { ref: 'schedules' }),
     raw_synced_data: f('string'),
+    // MZ Budget: imported and not yet approved by the user
+    mz_unapproved: f('boolean', { default: false }),
     // subtransactions is a special field added if the table has the
     // `splits: grouped` option
   },

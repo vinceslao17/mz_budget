@@ -25,6 +25,9 @@ export function MzFeatures() {
           views)
         </Trans>
       </FeatureToggle>
+      <FeatureToggle flag="mzRegister">
+        <Trans>Approve imported transactions</Trans>
+      </FeatureToggle>
     </SettingsGroup>
   );
 }

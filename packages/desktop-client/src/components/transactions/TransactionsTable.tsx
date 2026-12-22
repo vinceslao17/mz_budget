@@ -125,6 +125,7 @@ import type {
   OnDragChangeCallback,
   OnDropCallback,
 } from '#hooks/useDragDrop';
+import { useFeatureFlag } from '#hooks/useFeatureFlag';
 import { useLocalPref } from '#hooks/useLocalPref';
 import { useMergedRefs } from '#hooks/useMergedRefs';
 import { usePrevious } from '#hooks/usePrevious';
@@ -1133,6 +1134,8 @@ const Transaction = memo(function Transaction({
     serializeTransaction(originalTransaction, showZeroInDeposit),
   );
   const isPreview = isPreviewId(transaction.id);
+  const isUnapproved =
+    useFeatureFlag('mzRegister') && Boolean(originalTransaction.mz_unapproved);
 
   if (
     originalTransaction !== prevTransaction ||
@@ -2138,14 +2141,17 @@ const Transaction = memo(function Transaction({
         ref={rowRef}
         {...dragProps}
         {...(pulse && { 'data-pulse': true })}
+        {...(isUnapproved && { 'data-unapproved': true })}
         style={{
           backgroundColor: selected
             ? theme.tableRowBackgroundHighlight
             : backgroundFocus
               ? theme.tableRowBackgroundHover
-              : index % 2 === 0
-                ? theme.tableBackground
-                : theme.tableRowBackgroundAlternate,
+              : isUnapproved
+                ? theme.noticeBackgroundLight
+                : index % 2 === 0
+                  ? theme.tableBackground
+                  : theme.tableRowBackgroundAlternate,
           ':hover': !(backgroundFocus || selected) && {
             backgroundColor: theme.tableRowBackgroundHover,
           },

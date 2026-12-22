@@ -27,6 +27,7 @@ import type {
 } from '@actual-app/core/types/models';
 
 import { FeatureErrorFallback } from '#components/FeatureErrorFallback';
+import { MzApproveBanner } from '#components/mz/register/MzApproveBanner';
 import type { TableHandleRef } from '#components/table';
 import { isValidBoundaryDrop } from '#hooks/useDragDrop';
 import type { DropPosition } from '#hooks/useDragDrop';
@@ -203,6 +204,11 @@ export function TransactionList({
   const onSave = useCallback(
     async (transaction: TransactionEntity) => {
       const saveTransaction = async () => {
+        // MZ Budget: editing an imported transaction approves it
+        if (transaction.mz_unapproved) {
+          transaction = { ...transaction, mz_unapproved: false };
+        }
+
         const changes = updateTransaction(
           transactionsLatest.current,
           transaction,
@@ -504,6 +510,7 @@ export function TransactionList({
 
   return (
     <ErrorBoundary FallbackComponent={FeatureErrorFallback}>
+      <MzApproveBanner accountId={account?.id} onApproved={onRefetch} />
       <TransactionTable
         ref={tableRef}
         transactions={allTransactions}

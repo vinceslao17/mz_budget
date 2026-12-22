@@ -83,6 +83,21 @@ async function getAllPayees() {
 }
 
 describe('Account sync', () => {
+  test('MZ: imported transactions start unapproved, manual ones do not', async () => {
+    const { id } = await prepareDatabase();
+    await db.insertTransaction({ account: id, amount: 1, date: '2020-01-01' });
+
+    await reconcileTransactions(id, [
+      { date: '2020-01-02', payee_name: 'bakkerij', amount: 4133 },
+    ]);
+
+    const transactions = await getAllTransactions();
+    expect(transactions.map(t => [t.amount, t.mz_unapproved])).toEqual([
+      [4133, 1],
+      [1, 0],
+    ]);
+  });
+
   test('reconcile creates payees correctly', async () => {
     const { id } = await prepareDatabase();
 
