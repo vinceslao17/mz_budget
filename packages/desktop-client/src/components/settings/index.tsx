@@ -21,6 +21,7 @@ import { Checkbox, FormField, FormLabel } from '#components/forms';
 import { MOBILE_NAV_HEIGHT } from '#components/mobile/MobileNavTabs';
 import { MzCreditsRow } from '#components/mz/MzCreditsRow';
 import { MzFeatures } from '#components/mz/MzFeatures';
+import { MzPushSettings } from '#components/mz/push/MzPushSettings';
 import { MobilePageHeader, Page } from '#components/Page';
 import { useServerURL, useServerVersion } from '#components/ServerContext';
 import { useFeatureFlag } from '#hooks/useFeatureFlag';
@@ -331,6 +332,7 @@ export function ExperimentalSettings() {
   return (
     <SettingsSections title={t('Experimental')}>
       <MzFeatures />
+      <MzPushSettings />
       <ExperimentalFeatures />
     </SettingsSections>
   );

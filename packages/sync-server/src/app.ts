@@ -15,6 +15,7 @@ import * as apiKeysApp from './app-api-keys';
 import * as corsApp from './app-cors-proxy';
 import * as enableBankingApp from './app-enablebanking/app-enablebanking';
 import * as goCardlessApp from './app-gocardless/app-gocardless';
+import * as mzPushApp from './app-mz-push/app-mz-push';
 import * as openidApp from './app-openid';
 import * as pluggai from './app-pluggyai/app-pluggyai';
 import * as secretApp from './app-secrets';
@@ -45,6 +46,8 @@ if (process.env.NODE_ENV !== 'development') {
     }),
   );
 }
+
+app.use('/mz-push', mzPushApp.handlers);
 
 app.use(express.json({ limit: `${config.get('upload.fileSizeLimitMB')}mb` }));
 

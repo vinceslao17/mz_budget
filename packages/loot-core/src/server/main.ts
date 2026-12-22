@@ -16,6 +16,7 @@ import { installAPI } from './api';
 import { aqlQuery } from './aql';
 import { app as authApp } from './auth/app';
 import { app as budgetApp } from './budget/app';
+import { app as mzPushApp } from './mz-push/app';
 import { app as budgetFilesApp } from './budgetfiles/app';
 import { app as dashboardApp } from './dashboard/app';
 import * as db from './db';
@@ -135,6 +136,7 @@ app.combine(
   authApp,
   schedulesApp,
   budgetApp,
+  mzPushApp,
   dashboardApp,
   notesApp,
   preferencesApp,

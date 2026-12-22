@@ -4,6 +4,9 @@ Changes MZ Budget makes on top of Actual Budget. Base: Actual v26.12.0.
 
 ## Unreleased
 
+- Payment notifications: a phone automation sends card payments to
+  `/mz-push/ingest`, the phone gets a Web Push, and the payment is approved on
+  the new "Payments to approve" page (`mz-docs/PUSH.md`).
 - Plan on desktop: the month's Auto-Assign moved from the Inspector into the
   Assign button (tabs Auto / Manually), as in YNAB.
 - YNAB-style phone screens (flag `mzMobile`): Home, Plan, Spending, Accounts

@@ -35,6 +35,7 @@ import { MobileBankSyncAccountEditPage } from './mobile/banksync/MobileBankSyncA
 import { MobileNavTabs } from './mobile/MobileNavTabs';
 import { TransactionEdit } from './mobile/transactions/TransactionEdit';
 import { MzNarrowRoute } from './mz/mobile/MzNarrowRoute';
+import { MzPendingPage } from './mz/push/MzPendingPage';
 import { NotificationsPage } from './news/NotificationsPage';
 import { Notifications } from './Notifications';
 import { MobilePageHeaderProvider, MobilePageHeaderSlot } from './Page';
@@ -314,6 +315,18 @@ export function FinancesApp() {
                           resetKeys={[location.pathname]}
                         >
                           <MzNarrowRoute name="MzReviewPage" />
+                        </ErrorBoundary>
+                      }
+                    />
+
+                    <Route
+                      path="/pending"
+                      element={
+                        <ErrorBoundary
+                          FallbackComponent={FeatureErrorFallback}
+                          resetKeys={[location.pathname]}
+                        >
+                          <MzPendingPage />
                         </ErrorBoundary>
                       }
                     />

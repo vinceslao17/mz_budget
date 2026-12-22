@@ -411,6 +411,7 @@ export default defineConfig(async ({ mode, command }) => {
               ],
               ignoreURLParametersMatching: [/^v$/],
               navigateFallback: '/index.html',
+              importScripts: ['mz-push-sw.js'],
               maximumFileSizeToCacheInBytes: 10 * 1024 * 1024, // 10MB
               navigateFallbackDenylist: [
                 /^\/account\/.*$/,
