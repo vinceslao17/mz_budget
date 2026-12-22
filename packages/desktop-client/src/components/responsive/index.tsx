@@ -27,3 +27,12 @@ export function NarrowAlternate({
     />
   );
 }
+
+/** MZ Budget: a screen that only exists on phones. */
+export function NarrowOnly({
+  name,
+}: {
+  name: 'MzHomePage' | 'MzSpendingPage' | 'MzReviewPage';
+}) {
+  return <LoadComponent name={name} importer={loadNarrow} />;
+}

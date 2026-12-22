@@ -34,6 +34,7 @@ import { GlobalKeys } from './GlobalKeys';
 import { MobileBankSyncAccountEditPage } from './mobile/banksync/MobileBankSyncAccountEditPage';
 import { MobileNavTabs } from './mobile/MobileNavTabs';
 import { TransactionEdit } from './mobile/transactions/TransactionEdit';
+import { MzNarrowRoute } from './mz/mobile/MzNarrowRoute';
 import { NotificationsPage } from './news/NotificationsPage';
 import { Notifications } from './Notifications';
 import { MobilePageHeaderProvider, MobilePageHeaderSlot } from './Page';
@@ -280,6 +281,42 @@ export function FinancesApp() {
                     <Route path="/" element={<StartPageRedirect />} />
 
                     <Route path="/reports/*" element={<Reports />} />
+
+                    <Route
+                      path="/home"
+                      element={
+                        <ErrorBoundary
+                          FallbackComponent={FeatureErrorFallback}
+                          resetKeys={[location.pathname]}
+                        >
+                          <MzNarrowRoute name="MzHomePage" />
+                        </ErrorBoundary>
+                      }
+                    />
+
+                    <Route
+                      path="/spending"
+                      element={
+                        <ErrorBoundary
+                          FallbackComponent={FeatureErrorFallback}
+                          resetKeys={[location.pathname]}
+                        >
+                          <MzNarrowRoute name="MzSpendingPage" />
+                        </ErrorBoundary>
+                      }
+                    />
+
+                    <Route
+                      path="/review"
+                      element={
+                        <ErrorBoundary
+                          FallbackComponent={FeatureErrorFallback}
+                          resetKeys={[location.pathname]}
+                        >
+                          <MzNarrowRoute name="MzReviewPage" />
+                        </ErrorBoundary>
+                      }
+                    />
 
                     <Route
                       path="/budget"
@@ -596,6 +633,8 @@ export function FinancesApp() {
 
                 <Routes>
                   <Route path="/budget" element={<MobileNavTabs />} />
+                  <Route path="/home" element={<MobileNavTabs />} />
+                  <Route path="/spending" element={<MobileNavTabs />} />
                   <Route path="/accounts" element={<MobileNavTabs />} />
                   <Route path="/settings/*" element={<MobileNavTabs />} />
                   <Route path="/notifications" element={<MobileNavTabs />} />

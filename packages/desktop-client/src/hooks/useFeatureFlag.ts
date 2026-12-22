@@ -22,6 +22,7 @@ const DEFAULT_FEATURE_FLAG_STATE: Record<FeatureFlag, boolean> = {
   mzTerminology: !isUpstreamCompat,
   mzPlan: !isUpstreamCompat,
   mzRegister: !isUpstreamCompat,
+  mzMobile: !isUpstreamCompat,
 };
 
 export function useFeatureFlag(name: FeatureFlag): boolean {

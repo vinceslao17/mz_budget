@@ -4,6 +4,10 @@ Changes MZ Budget makes on top of Actual Budget. Base: Actual v26.12.0.
 
 ## Unreleased
 
+- YNAB-style phone screens (flag `mzMobile`): Home, Plan, Spending, Accounts
+  and Reflect tabs with a floating add button; Assign button with Auto-Assign;
+  per-category sheet (assign with + / −, move money, target); card review:
+  swipe right to approve, left to skip, with undo.
 - Enable Banking consent lasts up to 180 days (the bank's maximum).
 - Imported transactions wait for approval: tinted rows, "N transactions to
   approve" banner with Approve all, Approve in the selection menu; editing a

@@ -1,4 +1,7 @@
-export { BudgetPage as Budget } from '#components/mobile/budget/BudgetPage';
+export { MzMobileBudgetPage as Budget } from '#components/mz/mobile/MzPlanPage';
+export { MzHomePage } from '#components/mz/mobile/MzHomePage';
+export { MzSpendingPage } from '#components/mz/mobile/MzSpendingPage';
+export { MzReviewPage } from '#components/mz/mobile/MzReviewPage';
 
 export { AccountsPage as Accounts } from '#components/mobile/accounts/AccountsPage';
 export { AccountPage as Account } from '#components/mobile/accounts/AccountPage';
