@@ -137,17 +137,25 @@ test.describe('MZ Plan', () => {
     await expect(food.getByLabel('Target snoozed this month')).toBeVisible();
   });
 
-  test('month Auto-Assign previews, applies and undoes in one step', async () => {
-    const inspector = page.getByTestId('mz-inspector');
+  test('Auto-Assign in the Assign button previews, applies and undoes in one step', async () => {
+    await expect(
+      page.getByTestId('mz-inspector').getByText('Auto-Assign'),
+    ).toHaveCount(0);
     const food = page.getByRole('button', { name: /^Assigned for Food:/ });
     const before = await food.getAttribute('aria-label');
 
-    await inspector
-      .getByRole('button', { name: /^Reset Assigned Amount:/ })
-      .click();
-    await inspector
+    await page
+      .getByTestId('budget-summary')
       .getByRole('button', { name: 'Assign', exact: true })
       .click();
+    const dialog = page.getByRole('dialog');
+    await expect(
+      dialog.getByRole('button', { name: 'Manually' }),
+    ).toBeVisible();
+    await dialog
+      .getByRole('button', { name: /^Reset Assigned Amount:/ })
+      .click();
+    await dialog.getByRole('button', { name: 'Assign', exact: true }).click();
     await expect(food).toHaveAttribute('aria-label', 'Assigned for Food: 0.00');
     await expect(
       page

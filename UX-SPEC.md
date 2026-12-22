@@ -112,7 +112,9 @@ Built on Actual's **redesigned sidebar** (`newSidebarUI`), restyled.
     - − Assigned in future months
       (These are exactly Actual's `TotalsList` values, relabelled.)
   - **Assign** → popover with tabs _Manually_ (pick category + amount) and
-    _Auto_ (the Auto-Assign list, §7) with a preview before applying.
+    _Auto_ (the Auto-Assign list, §7) with a preview before applying. Month
+    Auto-Assign lives only here, so the button also shows at zero and, next
+    to Fix This, below zero.
   - **Fix This** → Underfunded-style list of categories with money; pick one
     and an amount to move back (Actual's "Cover from a category").
 
@@ -179,8 +181,8 @@ Inspector totals apply only to visible categories. _Custom views: v2._
   = Available.
 - **Underfunded**: total needed to fund all targets this month (with the
   number of categories).
-- **Auto-Assign** — each button shows the amount it would assign, then a
-  preview dialog:
+- **Auto-Assign** (opened from the header's **Assign** button, §5) — each
+  button shows the amount it would assign, then a preview:
 
   | Option                  | Implementation (no budget-math change)                                 |
   | ----------------------- | ---------------------------------------------------------------------- |

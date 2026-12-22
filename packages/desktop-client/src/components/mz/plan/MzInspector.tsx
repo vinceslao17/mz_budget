@@ -21,8 +21,6 @@ import {
   AVERAGE_MONTHS,
   planAutoAssign,
 } from '#mz/autoAssign';
-import type { FocusedView } from '#mz/plan';
-import { matchesFocusedView } from '#mz/plan';
 import { usePlanSnapshots } from '#mz/planStore';
 import { computeTarget } from '#mz/targets';
 import { useMonthHistory } from '#mz/useMonthHistory';
@@ -38,7 +36,6 @@ export type AutoAssignChanges = Array<{ category: string; amount: number }>;
 type MzInspectorProps = {
   month: string;
   firstMonth: string;
-  view: FocusedView;
   selected: CategoryEntity | null;
   onClearSelection: () => void;
   onApply: (changes: AutoAssignChanges) => void;
@@ -48,12 +45,10 @@ type MzInspectorProps = {
 export function MzInspector({
   month,
   firstMonth,
-  view,
   selected,
   onClearSelection,
   onApply,
 }: MzInspectorProps) {
-  const snapshots = usePlanSnapshots();
   const autoAssignInput = useAutoAssignInput(month, firstMonth);
 
   return (
@@ -81,17 +76,7 @@ export function MzInspector({
           }
         />
       ) : (
-        <>
-          <MonthSummary month={month} />
-          <AutoAssign
-            categories={autoAssignInput(
-              [...snapshots.entries()]
-                .filter(([, snapshot]) => matchesFocusedView(snapshot, view))
-                .map(([id]) => id),
-            )}
-            onApply={onApply}
-          />
-        </>
+        <MonthSummary month={month} />
       )}
     </View>
   );
@@ -216,9 +201,16 @@ type AutoAssignProps = {
   categories: AutoAssignCategory[];
   onApply: (changes: AutoAssignChanges) => void;
   isSingle?: boolean;
+  /** Without the card frame and title, for the Assign popover. */
+  isBare?: boolean;
 };
 
-export function AutoAssign({ categories, onApply, isSingle }: AutoAssignProps) {
+export function AutoAssign({
+  categories,
+  onApply,
+  isSingle,
+  isBare,
+}: AutoAssignProps) {
   const { t } = useTranslation();
   const format = useFormat();
   const [preview, setPreview] = useState<AutoAssignOption | null>(null);
@@ -240,8 +232,8 @@ export function AutoAssign({ categories, onApply, isSingle }: AutoAssignProps) {
   }));
   const previewPlan = plans.find(p => p.option === preview)?.plan;
 
-  return (
-    <Card title={t('Auto-Assign')}>
+  const content = (
+    <>
       {plans.map(({ option, plan }) => {
         const isEmpty = plan.changes.length === 0;
         return (
@@ -306,8 +298,10 @@ export function AutoAssign({ categories, onApply, isSingle }: AutoAssignProps) {
           </View>
         </View>
       )}
-    </Card>
+    </>
   );
+
+  return isBare ? content : <Card title={t('Auto-Assign')}>{content}</Card>;
 }
 
 type CategoryDetailsProps = {

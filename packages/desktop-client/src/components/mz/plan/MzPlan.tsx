@@ -119,6 +119,8 @@ export function MzPlan() {
                 bounds={bounds}
                 onMonthChange={setStartMonthPref}
                 onBudgetAction={onBudgetAction}
+                view={view}
+                onAutoAssign={changes => void applyAutoAssign(changes)}
               />
               <View
                 style={{
@@ -173,7 +175,6 @@ export function MzPlan() {
               <MzInspector
                 month={month}
                 firstMonth={bounds.start}
-                view={view}
                 selected={selected}
                 onClearSelection={() => setSelectedId(null)}
                 onApply={changes => void applyAutoAssign(changes)}

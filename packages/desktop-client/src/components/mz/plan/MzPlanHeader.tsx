@@ -18,9 +18,11 @@ import { NotesButton } from '#components/NotesButton';
 import { useFormat } from '#hooks/useFormat';
 import { useLocale } from '#hooks/useLocale';
 import { useNotes } from '#hooks/useNotes';
+import type { FocusedView } from '#mz/plan';
 import { envelopeBudget } from '#spreadsheet/bindings';
 
-import type { MoneyMoveMode } from './MzMoneyMove';
+import { MzAssignPopover } from './MzAssignPopover';
+import type { AutoAssignChanges } from './MzInspector';
 import { MzMoneyMove } from './MzMoneyMove';
 
 type MzPlanHeaderProps = {
@@ -28,6 +30,8 @@ type MzPlanHeaderProps = {
   bounds: { start: string; end: string };
   onMonthChange: (month: string) => void;
   onBudgetAction: (type: string, args: Record<string, unknown>) => void;
+  view: FocusedView;
+  onAutoAssign: (changes: AutoAssignChanges) => void;
 };
 
 /** Month navigator, month note and the Ready to Assign pill (UX-SPEC §5). */
@@ -36,6 +40,8 @@ export function MzPlanHeader({
   bounds,
   onMonthChange,
   onBudgetAction,
+  view,
+  onAutoAssign,
 }: MzPlanHeaderProps) {
   const { t } = useTranslation();
   const locale = useLocale();
@@ -126,24 +132,36 @@ export function MzPlanHeader({
           </span>
         </View>
       </View>
-      <ReadyToAssign month={month} onBudgetAction={onBudgetAction} />
+      <ReadyToAssign
+        month={month}
+        firstMonth={bounds.start}
+        view={view}
+        onBudgetAction={onBudgetAction}
+        onAutoAssign={onAutoAssign}
+      />
     </View>
   );
 }
 
-type ReadyToAssignProps = {
-  month: string;
-  onBudgetAction: MzPlanHeaderProps['onBudgetAction'];
-};
+type ReadyToAssignProps = Pick<
+  MzPlanHeaderProps,
+  'month' | 'view' | 'onBudgetAction' | 'onAutoAssign'
+> & { firstMonth: string };
 
-function ReadyToAssign({ month, onBudgetAction }: ReadyToAssignProps) {
+function ReadyToAssign({
+  month,
+  firstMonth,
+  view,
+  onBudgetAction,
+  onAutoAssign,
+}: ReadyToAssignProps) {
   const { t } = useTranslation();
   const format = useFormat();
   const toBudget = useEnvelopeSheetValue(envelopeBudget.toBudget) ?? 0;
   const [isBreakdownOpen, setIsBreakdownOpen] = useState(false);
-  const [moneyMove, setMoneyMove] = useState<MoneyMoveMode | null>(null);
+  const [action, setAction] = useState<'assign' | 'fix' | null>(null);
   const amountRef = useRef<HTMLButtonElement>(null);
-  const actionRef = useRef<HTMLButtonElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
 
   const tone =
     toBudget > 0
@@ -199,16 +217,21 @@ function ReadyToAssign({ month, onBudgetAction }: ReadyToAssignProps) {
           </>
         )}
       </Button>
-      {toBudget !== 0 && (
+      {/* Assign is always there: Auto-Assign also resets and rebalances. */}
+      <div
+        ref={actionsRef}
+        style={{ display: 'flex', gap: 8, marginLeft: 'auto' }}
+      >
+        {toBudget < 0 && (
+          <Button onPress={() => setAction('fix')}>{t('Fix This')}</Button>
+        )}
         <Button
-          ref={actionRef}
           variant={toBudget > 0 ? 'primary' : 'normal'}
-          onPress={() => setMoneyMove(toBudget > 0 ? 'assign' : 'fix')}
-          style={{ marginLeft: 'auto' }}
+          onPress={() => setAction('assign')}
         >
-          {toBudget > 0 ? t('Assign') : t('Fix This')}
+          <Trans>Assign</Trans>
         </Button>
-      )}
+      </div>
 
       <Popover
         triggerRef={amountRef}
@@ -219,30 +242,39 @@ function ReadyToAssign({ month, onBudgetAction }: ReadyToAssignProps) {
         <Breakdown month={month} />
       </Popover>
       <Popover
-        triggerRef={actionRef}
-        isOpen={moneyMove != null}
-        onOpenChange={() => setMoneyMove(null)}
+        triggerRef={actionsRef}
+        isOpen={action != null}
+        onOpenChange={() => setAction(null)}
         placement="bottom end"
       >
-        {moneyMove && (
+        {action === 'assign' && (
+          <MzAssignPopover
+            month={month}
+            firstMonth={firstMonth}
+            view={view}
+            toBudget={toBudget}
+            onAutoAssign={onAutoAssign}
+            onAssign={(amount, categoryId) =>
+              onBudgetAction('transfer-available', {
+                amount,
+                category: categoryId,
+              })
+            }
+            onClose={() => setAction(null)}
+          />
+        )}
+        {action === 'fix' && (
           <MzMoneyMove
-            mode={moneyMove}
+            mode="fix"
             initialAmount={toBudget}
-            onClose={() => setMoneyMove(null)}
-            onSubmit={(amount, categoryId) => {
-              if (moneyMove === 'assign') {
-                onBudgetAction('transfer-available', {
-                  amount,
-                  category: categoryId,
-                });
-              } else {
-                onBudgetAction('cover-overbudgeted', {
-                  category: categoryId,
-                  amount,
-                  currencyCode: format.currency.code,
-                });
-              }
-            }}
+            onClose={() => setAction(null)}
+            onSubmit={(amount, categoryId) =>
+              onBudgetAction('cover-overbudgeted', {
+                category: categoryId,
+                amount,
+                currencyCode: format.currency.code,
+              })
+            }
           />
         )}
       </Popover>
