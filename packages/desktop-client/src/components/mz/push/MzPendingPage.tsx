@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { Button } from '@actual-app/components/button';
+import { useResponsive } from '@actual-app/components/hooks/useResponsive';
 import { Input } from '@actual-app/components/input';
 import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
@@ -14,6 +15,8 @@ import { CategoryAutocomplete } from '#components/autocomplete/CategoryAutocompl
 import { useCategories } from '#hooks/useCategories';
 import { useFormat } from '#hooks/useFormat';
 import { useMetadataPref } from '#hooks/useMetadataPref';
+import { useNavigate } from '#hooks/useNavigate';
+import { findOrCreatePayee, moveToReview } from '#mz/pendingToReview';
 import { listPending, loadDevice, removePending } from '#mz/push';
 import type { PendingPayment, PushDevice } from '#mz/push';
 
@@ -25,6 +28,51 @@ export function MzPendingPage() {
     queryFn: () => (device ? listPending(device) : []),
     refetchInterval: 10_000,
   });
+
+  // On phones, payments for the open budget go straight to the swipe cards.
+  // Those for another budget or in another currency stay here.
+  const navigate = useNavigate();
+  const { isNarrowWidth } = useResponsive();
+  const [openBudgetId] = useMetadataPref('id');
+  const { currency } = useFormat();
+  const isMoving = useRef(false);
+  const [hasMoveFailed, setHasMoveFailed] = useState(false);
+
+  useEffect(() => {
+    if (!isNarrowWidth || !device || isMoving.current || hasMoveFailed) return;
+    const ready = (pending.data ?? []).filter(
+      item =>
+        device[item.account]?.budgetId === openBudgetId &&
+        (!currency.code || item.currency === currency.code),
+    );
+    if (ready.length === 0) return;
+    isMoving.current = true;
+
+    async function moveAll(paired: PushDevice) {
+      try {
+        for (const item of ready) {
+          const target = paired[item.account];
+          if (target) await moveToReview(item, paired, target);
+        }
+        void navigate('/review', {
+          replace: true,
+          state: { first: ready.map(item => item.id) },
+        });
+      } catch {
+        setHasMoveFailed(true);
+        isMoving.current = false;
+      }
+    }
+    void moveAll(device);
+  }, [
+    pending.data,
+    isNarrowWidth,
+    device,
+    openBudgetId,
+    currency.code,
+    hasMoveFailed,
+    navigate,
+  ]);
 
   return (
     <View
@@ -97,12 +145,7 @@ function PendingCard({
     if (!target || amount == null) return;
     setIsSaving(true);
     try {
-      const name = payee.trim();
-      const payees = await send('payees-get');
-      const payeeId = name
-        ? (payees.find(p => p.name.toLowerCase() === name.toLowerCase())?.id ??
-          (await send('payee-create', { name })))
-        : null;
+      const payeeId = await findOrCreatePayee(payee.trim());
       // The item's id makes a retry update the same transaction.
       await send('transactions-batch-update', {
         added: [

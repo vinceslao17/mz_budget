@@ -25,6 +25,8 @@ type MonthPickerProps = {
   monthBounds: MonthBounds;
   style: CSSProperties;
   onSelect: (month: string) => void;
+  /** MZ phone sheet: a grid of touch-sized months, without the arrows. */
+  isTouch?: boolean;
 };
 
 export const MonthPicker = ({
@@ -33,6 +35,7 @@ export const MonthPicker = ({
   monthBounds,
   style,
   onSelect,
+  isTouch,
 }: MonthPickerProps) => {
   const locale = useLocale();
   const { t } = useTranslation();
@@ -91,44 +94,49 @@ export const MonthPicker = ({
           flex: 1,
           alignItems: 'center',
           justifyContent: 'center',
+          ...(isTouch && { flexWrap: 'wrap' }),
         }}
       >
-        <Link
-          variant="button"
-          buttonVariant="bare"
-          onPress={() => onSelect(currentMonth)}
-          style={{
-            padding: '3px 3px',
-            marginRight: '12px',
-          }}
-        >
-          <View title={t('Today')}>
-            <SvgCalendar
+        {!isTouch && (
+          <>
+            <Link
+              variant="button"
+              buttonVariant="bare"
+              onPress={() => onSelect(currentMonth)}
               style={{
-                width: 16,
-                height: 16,
+                padding: '3px 3px',
+                marginRight: '12px',
               }}
-            />
-          </View>
-        </Link>
-        <Link
-          variant="button"
-          buttonVariant="bare"
-          onPress={() => onSelect(monthUtils.prevMonth(startMonth))}
-          style={{
-            padding: '3px 3px',
-            marginRight: '12px',
-          }}
-        >
-          <View title={t('Previous month')}>
-            <SvgCheveronLeft
+            >
+              <View title={t('Today')}>
+                <SvgCalendar
+                  style={{
+                    width: 16,
+                    height: 16,
+                  }}
+                />
+              </View>
+            </Link>
+            <Link
+              variant="button"
+              buttonVariant="bare"
+              onPress={() => onSelect(monthUtils.prevMonth(startMonth))}
               style={{
-                width: 16,
-                height: 16,
+                padding: '3px 3px',
+                marginRight: '12px',
               }}
-            />
-          </View>
-        </Link>
+            >
+              <View title={t('Previous month')}>
+                <SvgCheveronLeft
+                  style={{
+                    width: 16,
+                    height: 16,
+                  }}
+                />
+              </View>
+            </Link>
+          </>
+        )}
         {range.map((month, idx) => {
           const monthName = monthUtils.format(month, 'MMM', locale);
           const selected =
@@ -213,14 +221,26 @@ export const MonthPicker = ({
                   borderBottomRightRadius: 2,
                 }),
                 ...(current && { fontWeight: 'bold' }),
+                ...(isTouch && {
+                  ...(!selected &&
+                    isMonthBudgeted && { color: theme.pageText }),
+                  width: '25%',
+                  minHeight: 52,
+                  justifyContent: 'center',
+                  fontSize: 16,
+                }),
               }}
               onClick={() => onSelect(month)}
               onMouseEnter={() => setHoverId(idx)}
               onMouseLeave={() => setHoverId(null)}
             >
               <View>
-                {size === 'small' ? monthName[0] : monthName}
-                {showYearHeader && (
+                {isTouch
+                  ? `${monthName} ${year}`
+                  : size === 'small'
+                    ? monthName[0]
+                    : monthName}
+                {showYearHeader && !isTouch && (
                   <View
                     style={{
                       position: 'absolute',
@@ -240,31 +260,35 @@ export const MonthPicker = ({
             </View>
           );
         })}
-        <Link
-          variant="button"
-          buttonVariant="bare"
-          onPress={() => onSelect(monthUtils.nextMonth(startMonth))}
-          style={{
-            padding: '3px 3px',
-            marginLeft: '12px',
-          }}
-        >
-          <View title={t('Next month')}>
-            <SvgCheveronRight
+        {!isTouch && (
+          <>
+            <Link
+              variant="button"
+              buttonVariant="bare"
+              onPress={() => onSelect(monthUtils.nextMonth(startMonth))}
               style={{
-                width: 16,
-                height: 16,
+                padding: '3px 3px',
+                marginLeft: '12px',
+              }}
+            >
+              <View title={t('Next month')}>
+                <SvgCheveronRight
+                  style={{
+                    width: 16,
+                    height: 16,
+                  }}
+                />
+              </View>
+            </Link>
+            {/*Keep range centered*/}
+            <span
+              style={{
+                width: '22px',
+                marginLeft: '12px',
               }}
             />
-          </View>
-        </Link>
-        {/*Keep range centered*/}
-        <span
-          style={{
-            width: '22px',
-            marginLeft: '12px',
-          }}
-        />
+          </>
+        )}
       </View>
     </View>
   );

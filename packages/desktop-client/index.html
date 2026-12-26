@@ -27,6 +27,14 @@
         font-size: 13px;
       }
 
+      /* MZ Budget: on phones rem follows the text-size setting
+         (81.25% of the default 16px is the same 13px). */
+      @media (max-width: 511px) {
+        html {
+          font-size: 81.25%;
+        }
+      }
+
       html,
       body,
       button,

@@ -68,6 +68,10 @@ phone automation --POST /mz-push/ingest--> sync-server --Web Push--> phone
 budget <--transactions-batch-update-- app, page /pending <---tap-------+
 ```
 
+On a phone, `/pending` writes each payment of the open budget as not yet
+approved and moves on to the swipe review (`/review`). Payments for another
+budget or in another currency, and wide screens, stay on `/pending`.
+
 | Piece                            | File                                                              |
 | -------------------------------- | ----------------------------------------------------------------- |
 | Routes and Web Push sending      | `packages/sync-server/src/app-mz-push/app-mz-push.ts`             |

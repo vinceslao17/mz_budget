@@ -4,6 +4,15 @@ Changes MZ Budget makes on top of Actual Budget. Base: Actual v26.12.0.
 
 ## Unreleased
 
+- Phone Plan laid out like YNAB's (flags `mzMobile` + `mzPlan`): large month
+  header with month picker, focused views, edit mode and ⋮ menu; Ready to
+  Assign pill and a Start Assigning / Fix This card; full-width rows with
+  target bars; larger type that follows the phone's text size; new tab bar
+  with a count of transactions to approve.
+- Euro amounts read "€1.234,56" and "−€1,00"; existing budgets get this format
+  once, unless they use another currency.
+- On phones, tapping a payment notification puts the payment in the budget as
+  not yet approved and opens the swipe review on it.
 - Payment notifications: a phone automation sends card payments to
   `/mz-push/ingest`, the phone gets a Web Push, and the payment is approved on
   the new "Payments to approve" page (`mz-docs/PUSH.md`).

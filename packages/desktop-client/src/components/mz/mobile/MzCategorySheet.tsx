@@ -144,6 +144,7 @@ export function MzCategorySheet({
       )}
       {moneyMove && (
         <MzMoneyMove
+          isInSheet
           mode={moneyMove}
           categoryId={category.id}
           initialAmount={balance}

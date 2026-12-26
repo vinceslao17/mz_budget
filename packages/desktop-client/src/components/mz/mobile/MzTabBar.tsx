@@ -14,17 +14,30 @@ import {
 } from '@actual-app/components/icons/v1';
 import { styles } from '@actual-app/components/styles';
 import { theme } from '@actual-app/components/theme';
+import { q } from '@actual-app/core/shared/query';
+import type { TransactionEntity } from '@actual-app/core/types/models';
 
+import { useQuery } from '#hooks/useQuery';
+import { rem } from '#mz/mobileType';
 import { setNotificationInset } from '#notifications/notificationsSlice';
 import { useDispatch } from '#redux';
 
-const BAR_HEIGHT = 62;
+const BAR_HEIGHT = 72;
 
 /** YNAB-style phone navigation: five tabs and a floating add button. */
 export function MzTabBar() {
   const { t } = useTranslation();
   const { isNarrowWidth } = useResponsive();
   const dispatch = useDispatch();
+  const { data: unapproved } = useQuery<TransactionEntity>(
+    () =>
+      q('transactions')
+        .filter({ mz_unapproved: true })
+        .options({ splits: 'inline' })
+        .select('id'),
+    [],
+  );
+  const badge = unapproved?.length ?? 0;
 
   useEffect(() => {
     if (!isNarrowWidth) return;
@@ -51,7 +64,7 @@ export function MzTabBar() {
   return (
     <>
       <NavLink to="/transactions/new" style={addButtonStyle}>
-        <SvgAdd width={16} height={16} />
+        <SvgAdd width={14} height={14} />
         <span>
           <Trans>Transaction</Trans>
         </span>
@@ -65,7 +78,7 @@ export function MzTabBar() {
           bottom: 0,
           zIndex: 100,
           display: 'flex',
-          height: BAR_HEIGHT,
+          height: `calc(${BAR_HEIGHT}px + env(safe-area-inset-bottom))`,
           paddingBottom: 'env(safe-area-inset-bottom)',
           backgroundColor: theme.mobileNavBackground,
           borderTop: `1px solid ${theme.menuBorder}`,
@@ -75,23 +88,79 @@ export function MzTabBar() {
           <NavLink
             key={path}
             to={path}
-            style={({ isActive }) => ({
+            style={{
               ...styles.noTapHighlight,
               flex: 1,
+              minWidth: 0,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
               gap: 4,
-              fontSize: 11,
+              fontSize: rem(14),
               textDecoration: 'none',
-              color: isActive
-                ? theme.mobileNavItemSelected
-                : theme.mobileNavItem,
-            })}
+            }}
           >
-            <Icon width={20} height={20} />
-            {name}
+            {({ isActive }) => (
+              <span
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 4,
+                  fontWeight: isActive ? 700 : 500,
+                  color: isActive
+                    ? theme.mobileNavItemSelected
+                    : theme.mobileNavItem,
+                }}
+              >
+                <span
+                  data-testid={isActive ? 'mz-tab-highlight' : undefined}
+                  style={{
+                    position: 'relative',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: 54,
+                    height: 32,
+                    borderRadius: 16,
+                    backgroundColor: isActive
+                      ? theme.pillBackgroundSelected
+                      : 'transparent',
+                    color: isActive ? theme.pillTextSelected : 'inherit',
+                  }}
+                >
+                  <Icon width={22} height={22} />
+                  {path === '/home' && badge > 0 && (
+                    <span
+                      data-testid="mz-home-badge"
+                      aria-label={t('{{count}} to approve', { count: badge })}
+                      style={{
+                        position: 'absolute',
+                        top: -4,
+                        left: 30,
+                        minWidth: 20,
+                        height: 18,
+                        padding: '0 5px',
+                        borderRadius: 9,
+                        textAlign: 'center',
+                        fontSize: rem(12),
+                        fontWeight: 700,
+                        lineHeight: '18px',
+                        // A solid red badge: the error pair, swapped.
+                        // oxlint-disable-next-line actual/theme-token-roles
+                        backgroundColor: theme.errorText,
+                        // oxlint-disable-next-line actual/theme-token-roles
+                        color: theme.errorBackground,
+                      }}
+                    >
+                      {badge > 99 ? '99+' : badge}
+                    </span>
+                  )}
+                </span>
+                {name}
+              </span>
+            )}
           </NavLink>
         ))}
       </nav>
@@ -101,14 +170,18 @@ export function MzTabBar() {
 
 const addButtonStyle: CSSProperties = {
   position: 'fixed',
-  right: 16,
-  bottom: `calc(${BAR_HEIGHT + 12}px + env(safe-area-inset-bottom))`,
+  right: 14,
+  bottom: `calc(${BAR_HEIGHT + 14}px + env(safe-area-inset-bottom))`,
   zIndex: 101,
   display: 'flex',
   alignItems: 'center',
-  gap: 8,
-  padding: '12px 18px',
-  borderRadius: 30,
+  justifyContent: 'center',
+  gap: 12,
+  minWidth: 150,
+  minHeight: 44,
+  padding: '0 16px',
+  borderRadius: 10,
+  fontSize: rem(16),
   fontWeight: 700,
   textDecoration: 'none',
   backgroundColor: theme.buttonPrimaryBackground,

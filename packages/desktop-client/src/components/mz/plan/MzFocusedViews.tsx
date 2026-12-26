@@ -4,16 +4,23 @@ import { Button } from '@actual-app/components/button';
 import { theme } from '@actual-app/components/theme';
 import { View } from '@actual-app/components/view';
 
+import { rem } from '#mz/mobileType';
 import type { FocusedView } from '#mz/plan';
 import { usePlanCounts } from '#mz/planStore';
 
 type MzFocusedViewsProps = {
   view: FocusedView;
   onChange: (view: FocusedView) => void;
+  /** Phone sheet: every view, with touch-sized chips. */
+  isTouch?: boolean;
 };
 
 /** Focused View chips (UX-SPEC §6); Snoozed/Overspent only when used. */
-export function MzFocusedViews({ view, onChange }: MzFocusedViewsProps) {
+export function MzFocusedViews({
+  view,
+  onChange,
+  isTouch,
+}: MzFocusedViewsProps) {
   const { t } = useTranslation();
   const counts = usePlanCounts();
 
@@ -23,11 +30,15 @@ export function MzFocusedViews({ view, onChange }: MzFocusedViewsProps) {
     { id: 'overfunded', label: t('Overfunded') },
     { id: 'available', label: t('Money Available') },
   ];
-  if (counts.snoozed > 0 || view === 'snoozed') {
+  if (isTouch || counts.snoozed > 0 || view === 'snoozed') {
     chips.push({ id: 'snoozed', label: t('Snoozed') });
   }
-  if (counts.overspent > 0 || view === 'overspent') {
-    chips.push({ id: 'overspent', label: t('Overspent'), isAlert: true });
+  if (isTouch || counts.overspent > 0 || view === 'overspent') {
+    chips.push({
+      id: 'overspent',
+      label: t('Overspent'),
+      isAlert: counts.overspent > 0,
+    });
   }
 
   return (
@@ -68,6 +79,7 @@ export function MzFocusedViews({ view, onChange }: MzFocusedViewsProps) {
                   : theme.pillText,
               fontWeight: isSelected ? 600 : 400,
               gap: 6,
+              ...(isTouch && { minHeight: 44, fontSize: rem(16) }),
             }}
           >
             {chip.label}

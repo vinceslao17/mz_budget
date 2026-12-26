@@ -14,6 +14,8 @@ import {
 } from '@actual-app/core/shared/util';
 import type { IntegerAmount } from '@actual-app/core/shared/util';
 
+import { isUpstreamCompat } from '#mz/compat';
+
 import { useSyncedPref } from './useSyncedPref';
 
 export type FormatType =
@@ -141,7 +143,8 @@ export function useFormat(): UseFormatResult {
       let sign = '';
       let valueWithoutSign = formattedNumericValue;
       if (formattedNumericValue.startsWith('-')) {
-        sign = '-';
+        // MZ Budget: a true minus sign, "−€1,00".
+        sign = isUpstreamCompat ? '-' : '\u2212';
         valueWithoutSign = formattedNumericValue.slice(1);
       }
 

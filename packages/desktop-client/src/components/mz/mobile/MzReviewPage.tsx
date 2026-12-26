@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router';
 
 import { Button } from '@actual-app/components/button';
 import { styles } from '@actual-app/components/styles';
@@ -34,7 +35,13 @@ export function MzReviewPage() {
   const [steps, setSteps] = useState<Step[]>([]);
 
   const handled = new Set(steps.map(step => step.id));
-  const queue = (data ?? []).filter(item => !handled.has(item.id));
+  // A payment just opened from its notification is the first card.
+  const first: string[] = useLocation().state?.first ?? [];
+  const queue = (data ?? [])
+    .filter(item => !handled.has(item.id))
+    .sort(
+      (a, b) => Number(first.includes(b.id)) - Number(first.includes(a.id)),
+    );
   const approved = steps.filter(step => step.action === 'approve').length;
   const skipped = steps.length - approved;
   const current = queue[0];
