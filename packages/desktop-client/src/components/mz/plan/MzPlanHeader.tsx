@@ -282,7 +282,7 @@ function ReadyToAssign({
   );
 }
 
-function Breakdown({ month }: { month: string }) {
+export function Breakdown({ month }: { month: string }) {
   const { t } = useTranslation();
   const format = useFormat();
   const locale = useLocale();

@@ -14,7 +14,7 @@ test.describe('MZ mobile', () => {
     });
     await page.goto('/');
     await new ConfigurationPage(page).createTestFile();
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 360, height: 800 });
   });
 
   test.afterEach(async () => {
@@ -42,7 +42,9 @@ test.describe('MZ mobile', () => {
     await input.fill('12,34');
     await page.screenshot({ path: 'test-results/mz-category.png' });
     await page.getByRole('button', { name: 'Done' }).click();
-    await expect(row).toContainText('12');
+    await row.click();
+    await expect(input).toHaveValue(/12/);
+    await page.getByRole('button', { name: 'Close' }).click();
     await page.screenshot({ path: 'test-results/mz-plan.png' });
   });
 

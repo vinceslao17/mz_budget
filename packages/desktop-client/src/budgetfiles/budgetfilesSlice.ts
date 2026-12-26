@@ -10,7 +10,7 @@ import { t } from 'i18next';
 
 import { resetApp, setAppState } from '#app/appSlice';
 import { closeModal, pushModal } from '#modals/modalsSlice';
-import { applyMzBudgetDefaults } from '#mz/budgetDefaults';
+import { applyMzBudgetDefaults, upgradeMzFormats } from '#mz/budgetDefaults';
 import { applyMzReflectPreset } from '#mz/reflectPreset';
 import { loadGlobalPrefs, loadPrefs } from '#prefs/prefsSlice';
 import { createAppAsyncThunk } from '#redux';
@@ -106,6 +106,7 @@ export const loadBudget = createAppAsyncThunk(
       }
     } else {
       dispatch(closeModal());
+      await upgradeMzFormats(id);
       await dispatch(loadPrefs());
     }
 

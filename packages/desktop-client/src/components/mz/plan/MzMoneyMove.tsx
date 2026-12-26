@@ -27,6 +27,8 @@ type MzMoneyMoveProps = {
   initialAmount: IntegerAmount;
   onSubmit: (amount: IntegerAmount, otherCategoryId: string) => void;
   onClose: () => void;
+  /** Phone sheets: full width, and the list opens only when tapped. */
+  isInSheet?: boolean;
 };
 
 /**
@@ -41,6 +43,7 @@ export function MzMoneyMove({
   initialAmount,
   onSubmit,
   onClose,
+  isInSheet,
 }: MzMoneyMoveProps) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -83,7 +86,7 @@ export function MzMoneyMove({
         submit();
       }}
     >
-      <View style={{ padding: 12, gap: 8, width: 260 }}>
+      <View style={{ padding: 12, gap: 8, width: isInSheet ? '100%' : 260 }}>
         <label
           htmlFor="mz-money-move-amount"
           style={{ color: theme.menuItemTextHeader, fontWeight: 600 }}
@@ -103,7 +106,7 @@ export function MzMoneyMove({
         <CategoryAutocomplete
           categoryGroups={groups}
           value={null}
-          focused
+          focused={!isInSheet}
           openOnFocus
           onSelect={(id: string | undefined) => setOtherId(id || null)}
           inputProps={{ placeholder: t('Choose a category') }}
