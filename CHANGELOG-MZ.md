@@ -4,6 +4,8 @@ Changes MZ Budget makes on top of Actual Budget. Base: Actual v26.12.0.
 
 ## Unreleased
 
+- On phones, tapping a payment notification puts the payment in the budget as
+  not yet approved and opens the swipe review on it.
 - Payment notifications: a phone automation sends card payments to
   `/mz-push/ingest`, the phone gets a Web Push, and the payment is approved on
   the new "Payments to approve" page (`mz-docs/PUSH.md`).
